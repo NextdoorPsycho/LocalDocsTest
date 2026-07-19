@@ -1,0 +1,319 @@
+---
+title: "Adapt Gathering Skills: Pickaxe, Axes, Herbalism, and More"
+sidebarTitle: "Gathering Skills"
+description: "A full guide to Adapt's gathering and crafting skills — Pickaxe, Axes, Excavation, Herbalism, Crafting, Brewing, and Enchanting — and every adaptation they unlock."
+---
+
+Adapt's gathering skills grow as you mine, chop, dig, farm, brew, and craft. They reward the time you invest in resource collection with quality-of-life improvements, recipe unlocks, and passive bonuses that make everyday survival tasks faster and more rewarding. Every adaptation described here can be individually enabled, disabled, or tuned in your server's configuration files.
+
+---
+
+## Pickaxe
+
+The Pickaxe skill levels up as you mine blocks with a pickaxe. Its adaptations streamline the mining loop, from automatically processing ores to moving drops straight into your inventory.
+
+### Auto-Smelt
+
+**What it does:** When you mine an ore block, it is automatically smelted into its ingot form and placed directly in your inventory — no furnace required. The adaptation respects Fortune enchantments, so ores still benefit from Fortune multipliers before being converted.
+
+**How to unlock:** Learn PickaxeAutosmelt from the Pickaxe skill branch in the GUI and invest Knowledge to ensure it triggers reliably.
+
+**Notable behavior:** Auto-Smelt does not trigger when using Silk Touch, which would conflict with block-form drops. If you want to collect raw ore blocks for other purposes, enchanting with Silk Touch will bypass the smelting.
+
+---
+
+### Chisel
+
+**What it does:** Right-clicking an ore block while holding a pickaxe uses the Chisel technique to extract raw drops from the ore with a single right-click, at the cost of a small amount of tool durability. This gives you an alternative, precise way to extract resources without breaking the whole block.
+
+**How to unlock:** Learn PickaxeChisel from the Pickaxe skill.
+
+**Notable behavior:** Chiseling consumes tool durability but does not require swinging the pickaxe in a full mining motion. It is particularly useful when you want to control exactly when and how you extract a single ore.
+
+---
+
+### Vein Mining
+
+**What it does:** While sneaking and mining an ore or obsidian block, the adaptation automatically breaks all connected blocks of the same type within a radius. An entire vein of iron, coal, diamond, or other ores can be cleared in a single mining action.
+
+**How to unlock:** Learn PickaxeVeinminer from the Pickaxe skill branch and level it to increase the search radius.
+
+**Notable behavior:** Vein mining only triggers while you are sneaking. Mining normally without sneaking breaks single blocks as usual, giving you full control over when the effect activates.
+
+<Tip>
+Combine Vein Mining with Auto-Smelt to mine and smelt an entire ore vein in one action — a significant time saver during long mining sessions.
+</Tip>
+
+---
+
+### Silk Touch Spawner
+
+**What it does:** Allows you to pick up monster spawners and place them elsewhere, preserving their mob type and properties. You can collect spawners either by mining them with a Silk Touch pickaxe or by sneaking while you mine them.
+
+**How to unlock:** Learn PickaxeSilkSpawner from the Pickaxe skill.
+
+**Notable behavior:** Without this adaptation, spawners are destroyed when mined and drop nothing. With it active, spawner farming and base building with natural spawner placement become viable.
+
+---
+
+### Drop-to-Inventory
+
+**What it does:** All blocks broken with a pickaxe send their drops directly into your inventory rather than appearing as floating items on the ground. This eliminates the need to walk over drops and keeps your mining area tidy.
+
+**How to unlock:** Learn PickaxeDropToInventory from the Pickaxe skill branch.
+
+**Notable behavior:** If your inventory is full, drops will still appear on the ground as normal. This adaptation does not create space — it only redirects items when room is available.
+
+---
+
+## Axes
+
+The Axes skill grows from chopping wood and using axes in general. Its adaptations make large-scale tree harvesting and wood processing significantly faster.
+
+### Tree Felling (Axe Chop)
+
+**What it does:** Right-clicking a log while holding an axe mines a vertical column of connected wood blocks above it in a single action. Rather than chopping each log individually, you can clear tall trees from the bottom up with a single click per trunk.
+
+**How to unlock:** Learn AxeChop from the Axes skill branch in the GUI.
+
+**Notable behavior:** The chop travels vertically through connected logs. Trees with branching structures may require multiple clicks to fully clear.
+
+---
+
+### Vein Mining (Wood and Leaves)
+
+**What it does:** Two separate adaptations — AxeWoodVeinminer and AxeLeafVeinminer — let you vein-mine connected logs and connected leaves respectively while sneaking with an axe. This clears entire tree canopies or trunk clusters in a single mining sweep.
+
+**How to unlock:** Learn AxeWoodVeinminer and AxeLeafVeinminer separately from the Axes skill branch.
+
+**Notable behavior:** Both adaptations require you to be sneaking to activate. The leaf vein-miner is especially useful for keeping tree farms clean after automated or manual harvests.
+
+---
+
+### AoE Smash
+
+**What it does:** When sneaking and hitting a mob with an axe, you trigger a ground-slam AoE attack that damages and affects all nearby blocks in a radius. This is a high-impact crowd-control tool for fighting multiple enemies at once.
+
+**How to unlock:** Learn AxeGroundSmash from the Axes skill.
+
+**Notable behavior:** AoE Smash requires both sneaking and landing a melee hit on an entity to trigger. It has a cooldown to prevent continuous activation.
+
+---
+
+### Drop-to-Inventory
+
+**What it does:** Blocks broken with an axe send their drops directly into your inventory, eliminating ground-dropped items during wood gathering.
+
+**How to unlock:** Learn AxeDropToInventory from the Axes skill branch.
+
+**Notable behavior:** Behavior is identical to the Pickaxe version — items route to inventory when space is available, and fall to the ground if inventory is full.
+
+---
+
+## Excavation
+
+The Excavation skill levels up as you use shovels to dig sand, gravel, dirt, and similar blocks. Its adaptations make digging faster and add utility to the humble shovel.
+
+### Shovel QoL (Drop-to-Inventory)
+
+**What it does:** Blocks broken with a shovel go directly into your inventory instead of dropping as items on the ground. Digging large areas becomes faster and cleaner.
+
+**How to unlock:** Learn ExcavationDropToInventory from the Excavation skill branch.
+
+**Notable behavior:** Same inventory-full behavior as other Drop-to-Inventory adaptations — items fall normally if no space is available.
+
+---
+
+### Haste Aura
+
+**What it does:** When you begin mining with a shovel, you receive a Haste status effect that persists as long as you continue excavating. This passively increases your digging speed without any manual activation.
+
+**How to unlock:** Learn ExcavationHaste from the Excavation skill and level it to increase the Haste level granted.
+
+**Notable behavior:** The Haste effect applies when you start mining, not continuously in the background. It naturally complements all other Excavation adaptations since they all involve actively using a shovel.
+
+---
+
+### Omni-Tool
+
+**What it does:** Transforms your shovel into a multi-tool that automatically switches its mining behavior based on the block you are targeting. Point it at stone and it acts as a pickaxe; point it at wood and it behaves like an axe — all from a single tool item.
+
+**How to unlock:** Learn ExcavationOmniTool from the Excavation skill branch.
+
+**Notable behavior:** The Omni-Tool is one of the most convenient inventory-reducing adaptations in Adapt. Players who invest in this can carry one tool for most mining and gathering tasks.
+
+---
+
+### Spelunker
+
+**What it does:** While sneaking and holding glowberries, nearby ore blocks are highlighted with glowing markers visible through solid blocks. This lets you detect ore veins without having to strip-mine or use external tools.
+
+**How to unlock:** Learn ExcavationSpelunker from the Excavation skill.
+
+**Notable behavior:** The detection range scales with adaptation level. You must be actively sneaking and holding glowberries for the highlights to appear. The markers are visual overlays and do not affect the blocks themselves.
+
+<Tip>
+Spelunker pairs excellently with Pickaxe Vein Mining — locate veins with Spelunker, then clear them instantly with a single sneaking mine.
+</Tip>
+
+---
+
+## Herbalism
+
+The Herbalism skill grows from farming, harvesting crops, and interacting with plants. Its adaptations speed up crop cycles, improve harvesting, and unlock crafting shortcuts.
+
+### Crop QoL (Drop-to-Inventory)
+
+**What it does:** When you harvest crops with a hoe, the drops go directly into your inventory. Farm harvesting becomes a single pass without needing to collect items from the ground.
+
+**How to unlock:** Learn HerbalismDropToInventory from the Herbalism skill branch.
+
+---
+
+### Growth Aura
+
+**What it does:** Projects an aura around you that accelerates the growth of nearby crops. Crops within range tick their growth stages faster, reducing the time between planting and harvesting. The aura consumes hunger points while active.
+
+**How to unlock:** Learn HerbalismGrowthAura from the Herbalism skill and level it to widen the aura radius.
+
+**Notable behavior:** The hunger cost is the tradeoff for the growth acceleration. Keep your food level topped up to sustain the aura during active farming sessions.
+
+---
+
+### Auto-Replant
+
+**What it does:** Right-clicking a mature crop with a hoe harvests it and automatically replants a new seed in the same spot. The replanting happens in a radius, letting you harvest and replant an entire farm row in a single sweep.
+
+**How to unlock:** Learn HerbalismReplant from the Herbalism skill branch.
+
+**Notable behavior:** The crop must be fully grown for the auto-replant to trigger. Immature crops are not harvested. Seeds must be available either in your inventory or dropped from the harvest to allow replanting.
+
+---
+
+### Hunger Mechanics
+
+**What it does:** Two related adaptations improve your relationship with food. HerbalismHungryHippo grants bonus food saturation when eating, making each food item last longer. HerbalismHungryShield converts a portion of incoming damage into hunger consumption rather than health loss, effectively letting your food bar absorb hits.
+
+**How to unlock:** Learn HerbalismHungryHippo and HerbalismHungryShield separately from the Herbalism skill branch.
+
+**Notable behavior:** HungryShield makes keeping your hunger bar full a genuine defensive priority. Combined with HungryHippo's extra saturation, a well-fed Herbalism player can sustain themselves through light combat without eating as frequently.
+
+---
+
+## Crafting
+
+The Crafting skill levels up as you craft items at a crafting table. Its adaptations add new recipes and quality-of-life improvements to crafting workflows.
+
+### Backpacks
+
+**What it does:** Unlocks a crafting recipe to create bundle-style backpack items from leather, lead, a chest, and a barrel. These portable storage items let you carry more without relying solely on your main inventory slots.
+
+**How to unlock:** Learn CraftingBackpacks from the Crafting skill branch.
+
+---
+
+### Deconstruction
+
+**What it does:** Right-clicking a floating item (an item lying on the ground) with shears while sneaking deconstructs it into its component materials. This is useful for recovering resources from items you no longer need without using up furnace slots or other processing tools.
+
+**How to unlock:** Learn CraftingDeconstruction from the Crafting skill.
+
+**Notable behavior:** The deconstruction targets items dropped in the world, not items in your inventory. Drop the item you want to deconstruct, then right-click it with shears while sneaking.
+
+---
+
+### Leather from Rotten Flesh
+
+**What it does:** Adds a campfire cooking recipe that converts rotten flesh into leather. Early-game players fighting zombies can now turn an otherwise-useless drop into a crafting resource.
+
+**How to unlock:** Learn CraftingLeather from the Crafting skill branch.
+
+**Notable behavior:** The recipe uses a campfire, not a furnace. Place rotten flesh on a lit campfire to cook it into leather.
+
+---
+
+### Ore Reconstruction
+
+**What it does:** Unlocks 16 crafting recipes that reconstruct ore blocks from stone and ingots or raw ores. If you have smelted your ores into ingots and later need ore blocks — for decoration, trading, or other purposes — you can reverse the process.
+
+**How to unlock:** Learn CraftingReconstruction from the Crafting skill.
+
+---
+
+### XP from Crafting
+
+**What it does:** Grants XP orbs when you craft items. The more you craft, the more Adapt XP you passively accumulate, rewarding crafting-focused playstyles.
+
+**How to unlock:** Learn CraftingXP from the Crafting skill branch.
+
+---
+
+## Brewing
+
+The Brewing skill levels up as you use brewing stands. It unlocks 13 new potion recipes for effects that are not normally brewable in vanilla Minecraft, plus an adaptation that speeds up brewing itself.
+
+### New Potion Recipes
+
+The following potion effects can be brewed once you have learned the corresponding adaptation:
+
+| Adaptation | Potion Effect |
+|---|---|
+| BrewingAbsorption | Absorption |
+| BrewingBlindness | Blindness |
+| BrewingDarkness | Darkness |
+| BrewingDecay | Wither (Decay) |
+| BrewingFatigue | Mining Fatigue |
+| BrewingHaste | Haste |
+| BrewingHealthBoost | Health Boost |
+| BrewingHunger | Hunger |
+| BrewingLingering | Extends potion durations and adds lore to brewed potions |
+| BrewingNausea | Nausea |
+| BrewingSaturation | Saturation (instant) |
+
+<Note>
+The BrewingResistance adaptation is named "Bottled Resistance" in-game but currently applies an Absorption effect due to a known bug. This may be corrected in a future update.
+</Note>
+
+**How to unlock:** Each potion recipe is a separate adaptation in the Brewing skill branch. Learn the ones you want from the GUI.
+
+---
+
+### Accelerated Brewing (Super Heated)
+
+**What it does:** Speeds up your brewing stand based on the number of lava or fire blocks adjacent to it. Placing lava buckets or fire sources next to your brewing stand reduces the time each brew takes, rewarding thoughtful base setup.
+
+**How to unlock:** Learn BrewingSuperHeated from the Brewing skill branch.
+
+**Notable behavior:** The more adjacent heat sources you place, the faster the brewing stand operates. Building a dedicated brewing area with surrounding lava can create a very efficient potion production setup.
+
+---
+
+## Enchanting
+
+The Enchanting skill levels up as you use the enchanting table. Its adaptations reduce the resource cost of enchanting and make applying enchantments faster.
+
+### Lapis Return
+
+**What it does:** When you enchant an item, there is a chance that some of the lapis lazuli consumed is returned to your inventory. The return chance scales with adaptation level, reducing the ongoing cost of frequent enchanting.
+
+**How to unlock:** Learn EnchantingLapisReturn from the Enchanting skill branch.
+
+---
+
+### Quick Enchanting
+
+**What it does:** Lets you apply enchanted books to items by swapping them in your cursor within your inventory, bypassing the need to use an anvil. This makes applying enchantments significantly faster and cheaper in terms of experience levels.
+
+**How to unlock:** Learn EnchantingQuickEnchant from the Enchanting skill.
+
+**Notable behavior:** This is one of the most impactful quality-of-life adaptations in the game for players who do a lot of enchanting. Anvil costs add up quickly at high enchantment levels, and bypassing them saves substantial XP.
+
+---
+
+### XP Return
+
+**What it does:** When you enchant an item at the enchanting table, XP orbs are returned to you, partially offsetting the levels spent. The amount returned scales with adaptation level.
+
+**How to unlock:** Learn EnchantingXPReturn from the Enchanting skill branch.
+
+**Notable behavior:** XP Return and Lapis Return together make the enchanting table significantly more efficient. Investing in both is worthwhile for any player who enchants regularly.

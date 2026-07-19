@@ -1,72 +1,139 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mintlify Starter Kit",
+  "name": "Volmit",
+  "theme": "maple",
+  "favicon": "https://media.brand.dev/d66210e2-923d-4170-900b-c9bae5574fff.png",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#ffffff",
+    "light": "#a78bfa",
+    "dark": "#7c3aed"
   },
-  "favicon": "/favicon.svg",
-  "navigation": {
-    "pages": [
-      {
-        "group": "Getting Started",
-        "pages": [
-          "index",
-          "quickstart"
-        ]
-      }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+  "appearance": {
+    "default": "dark"
   },
   "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
     "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "type": "github",
+      "href": "https://github.com/VolmitSoftware"
     }
   },
-  "contextual": {
-    "options": [
-      "copy",
-      "view",
-      "chatgpt",
-      "claude",
-      "perplexity",
-      "mcp",
-      "cursor",
-      "vscode"
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Iris",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "iris/introduction",
+              "iris/installation",
+              "iris/quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "iris/concepts/dimensions",
+              "iris/concepts/regions-biomes",
+              "iris/concepts/noise-system",
+              "iris/concepts/objects-structures"
+            ]
+          },
+          {
+            "group": "World Management",
+            "pages": [
+              "iris/worlds/creating-worlds",
+              "iris/worlds/pregeneration",
+              "iris/worlds/dimension-packs"
+            ]
+          },
+          {
+            "group": "Studio & Pack Creation",
+            "pages": [
+              "iris/studio/overview",
+              "iris/studio/vscode-integration",
+              "iris/studio/object-editor",
+              "iris/studio/jigsaw-editor"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "iris/configuration/settings",
+              "iris/configuration/performance",
+              "iris/configuration/integrations"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "iris/commands/overview",
+              "iris/commands/pregen",
+              "iris/commands/find",
+              "iris/commands/studio"
+            ]
+          },
+          {
+            "group": "Developer API",
+            "pages": [
+              "iris/api/toolbelt",
+              "iris/api/placeholders"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Adapt",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "adapt/introduction",
+              "adapt/installation",
+              "adapt/quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "adapt/concepts/skills-adaptations",
+              "adapt/concepts/knowledge-power",
+              "adapt/concepts/progression"
+            ]
+          },
+          {
+            "group": "Skills Reference",
+            "pages": [
+              "adapt/skills/overview",
+              "adapt/skills/combat",
+              "adapt/skills/gathering",
+              "adapt/skills/utility"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "adapt/configuration/main-config",
+              "adapt/configuration/skills-adaptations",
+              "adapt/configuration/multi-server"
+            ]
+          },
+          {
+            "group": "Commands & Permissions",
+            "pages": [
+              "adapt/commands",
+              "adapt/permissions"
+            ]
+          },
+          {
+            "group": "Developer API",
+            "pages": [
+              "adapt/api/overview",
+              "adapt/api/placeholders"
+            ]
+          }
+        ]
+      }
     ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
   }
 }

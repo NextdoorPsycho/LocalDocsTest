@@ -1,0 +1,200 @@
+---
+title: "Iris Global Settings Reference (settings.json)"
+sidebarTitle: "Global Settings"
+description: "Complete reference for every section of Iris's settings.json file, covering general, world, GUI, generator, studio, and more."
+---
+
+Iris stores all global configuration in `plugins/Iris/settings.json`. The file is created automatically with default values on first startup and is updated in-place whenever a new setting is introduced — existing values are preserved. You can edit the file directly in a text editor while the server is running, then apply changes with:
+
+```
+/iris reload
+```
+
+<Note>
+`/iris reload` re-reads `settings.json` from disk and applies every setting that supports live reloading. Settings that affect world initialisation (such as `defaultWorldType`) only take effect for worlds created after the reload.
+</Note>
+
+The full file is a single JSON object whose top-level keys map to the sections described below.
+
+---
+
+## General (`general`)
+
+Controls logging, cosmetics, and a handful of server-wide toggles.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `debug` | `false` | Enable verbose debug logging to console. Useful for diagnosing generation issues; disable on production servers. |
+| `commandSounds` | `true` | Play sound effects when Iris commands are executed. |
+| `forceMainWorld` | `""` | Set to a world name to force Iris to act as the generator for the main world on startup. Leave empty to use the normal world config. |
+| `disableNMS` | `false` | Disable all NMS (net.minecraft.server) integrations. Use this only if a server update breaks NMS compatibility and you need a temporary workaround. |
+| `pluginMetrics` | `true` | Allow Iris to send anonymous usage statistics to bStats. |
+| `splashLogoStartup` | `true` | Display the Iris ASCII art logo in the console on startup. |
+| `useConsoleCustomColors` | `true` | Use ANSI colour codes in console output. |
+| `useCustomColorsIngame` | `true` | Use colour formatting in in-game messages. |
+
+---
+
+## World (`world`)
+
+Settings that affect how Iris worlds behave at runtime.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `asyncTeleport.enabled` | `false` | Pre-generate chunks asynchronously before teleporting a player, reducing the chance of the player falling through unloaded terrain. |
+| `asyncTeleport.loadViewDistance` | `2` | Chunk radius to pre-load before the async teleport completes. |
+| `asyncTeleport.urgent` | `false` | Treat async teleport chunk loads with elevated priority. |
+| `postLoadBlockUpdates` | `true` | Fire block update events after chunk generation. Disable if third-party plugins cause issues during chunk load. |
+| `forcePersistEntities` | `true` | Prevent custom Iris entities from being discarded by the server's normal persistence rules. |
+| `asyncTickIntervalMS` | `700` | Interval (in milliseconds) between Iris async world-tick cycles. Lower values make ambient systems more responsive; higher values reduce CPU load. |
+| `targetSpawnEntitiesPerChunk` | `0.95` | Target ratio of Iris-spawned entities per loaded chunk. Values below 1.0 produce sparse spawning. |
+| `effectSystem` | `true` | Enable the Iris ambient effect system (particles, sounds, and lighting effects defined in biome JSON). |
+| `worldEditWandCUI` | `true` | Show WorldEdit's visual CUI overlay when using the Iris wand in WorldEdit-enabled servers. |
+| `globalPregenCache` | `false` | Share a single pregen cache across all worlds rather than maintaining per-world caches. |
+
+---
+
+## GUI (`gui`)
+
+Controls external GUI windows launched by the server process.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `useServerLaunchedGuis` | `true` | Allow Iris to open external GUI windows (Vision map, Noise Explorer, pregen progress). Requires a graphical display. Set to `false` on headless servers. |
+| `maximumPregenGuiFPS` | `false` | When `true`, caps the pregen GUI render rate to reduce overhead during active pre-generation. |
+| `colorMode` | `true` | Enable colour rendering in GUI windows. |
+
+---
+
+## Auto-configuration (`autoConfiguration`)
+
+Iris can automatically tune Spigot and Paper settings for compatibility.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `configureSpigotTimeoutTime` | `true` | Automatically raise Spigot's `timeout-time` to prevent watchdog kills during heavy generation. |
+| `configurePaperWatchdogDelay` | `true` | Raise Paper's watchdog delay to match Spigot's timeout. |
+| `autoRestartOnCustomBiomeInstall` | `true` | Prompt an automatic server restart when a pack with custom biomes is installed for the first time (required for biome registration). |
+
+---
+
+## Generator (`generator`)
+
+Core generation behaviour settings.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `defaultWorldType` | `"overworld"` | The dimension pack load key used when no explicit generator is specified for a world. |
+| `maxBiomeChildDepth` | `4` | Maximum number of nested child biome levels Iris will resolve. Deeper hierarchies allow more biome variety but increase lookup cost. |
+| `preventLeafDecay` | `true` | Prevent leaf blocks in Iris-generated trees from decaying after generation (avoids stripped canopies in unloaded chunks). |
+| `useMulticore` | `false` | Enable experimental multi-threaded chunk generation. May improve throughput on high-core servers but is considered experimental. |
+| `useMulticoreMantle` | `false` | Enable multi-threaded Mantle data writes. Experimental; use alongside `useMulticore`. |
+| `earlyCustomBlocks` | `false` | Apply custom block substitutions earlier in the generation pipeline. Enables certain block palette effects but may conflict with some NMS paths. |
+
+---
+
+## Concurrency (`concurrency`)
+
+Thread counts for the various Iris worker pools. Use negative values for CPU-relative sizing:
+
+| Value | Meaning |
+|-------|---------|
+| `-1` | Half of available CPU threads |
+| `-2` | Quarter of available CPU threads |
+| `-4` | Eighth of available CPU threads |
+| Any positive integer | Exact thread count (minimum 2) |
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `parallelism` | `-1` | Thread count for general-purpose Iris tasks. |
+| `ioParallelism` | `-2` | Thread count for file I/O operations (pack loading, object reading). |
+| `worldGenParallelism` | `-1` | Thread count dedicated to world generation work. |
+
+---
+
+## Studio (`studio`)
+
+Controls Studio development mode behaviour.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `studio` | `true` | Enable Studio mode entirely. Set to `false` to disable all studio commands on production servers. |
+| `openVSCode` | `true` | Automatically attempt to open VSCode when creating or opening a pack. |
+| `disableTimeAndWeather` | `true` | Freeze the in-game time and suppress weather changes inside studio worlds. |
+| `autoStartDefaultStudio` | `false` | Automatically open a studio session for the `defaultWorldType` pack when the server starts. |
+
+---
+
+## Performance (`performance`)
+
+Fine-grained caching and memory controls. See the [Performance Tuning guide](/iris/configuration/performance) for recommendations.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `mantleKeepAlive` | `30` | Seconds to keep Mantle chunk data in memory after a chunk is unloaded. |
+| `noiseCacheSize` | `1024` | Number of noise results to cache in memory. |
+| `resourceLoaderCacheSize` | `1024` | Cache size for loaded pack resource objects (biomes, regions, generators). |
+| `objectLoaderCacheSize` | `4096` | Cache size for loaded `.iob` object files. |
+| `scriptLoaderCacheSize` | `512` | Cache size for compiled Iris scripts. |
+| `tectonicPlateSize` | `-1` | Size of tectonic plates. `-1` auto-sizes based on available process memory. Larger plates increase continental variety but use more RAM. |
+| `mantleCleanupDelay` | `200` | Milliseconds between Mantle cleanup scans. Higher values reduce cleanup frequency and CPU overhead. |
+
+---
+
+## Pre-generation (`pregen`)
+
+Settings that affect how the pre-generator operates. See the [Performance Tuning guide](/iris/configuration/performance) for more detail.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `useCacheByDefault` | `true` | Cache generated chunks to disk during pre-generation. |
+| `useHighPriority` | `false` | Run pregen threads at elevated OS priority. |
+| `useVirtualThreads` | `false` | Use Java 21 virtual threads for pregen tasks. Enables much higher concurrency on Java 21 servers with low overhead. |
+| `maxConcurrency` | `256` | Maximum number of concurrent pregen chunk tasks. |
+
+---
+
+## Example settings.json
+
+```json
+{
+  "general": {
+    "debug": false,
+    "pluginMetrics": true,
+    "splashLogoStartup": true
+  },
+  "world": {
+    "postLoadBlockUpdates": true,
+    "effectSystem": true,
+    "worldEditWandCUI": true
+  },
+  "gui": {
+    "useServerLaunchedGuis": true
+  },
+  "generator": {
+    "defaultWorldType": "overworld",
+    "preventLeafDecay": true,
+    "useMulticore": false
+  },
+  "concurrency": {
+    "parallelism": -1,
+    "ioParallelism": -2,
+    "worldGenParallelism": -1
+  },
+  "studio": {
+    "studio": true,
+    "openVSCode": true,
+    "disableTimeAndWeather": true
+  },
+  "performance": {
+    "mantleKeepAlive": 30,
+    "noiseCacheSize": 1024,
+    "objectLoaderCacheSize": 4096
+  },
+  "pregen": {
+    "useCacheByDefault": true,
+    "useVirtualThreads": false,
+    "maxConcurrency": 256
+  }
+}
+```

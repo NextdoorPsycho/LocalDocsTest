@@ -1,0 +1,143 @@
+---
+title: "Iris Studio: Pack Development and Testing Environment"
+sidebarTitle: "Overview"
+description: "Learn how to use Iris Studio mode to create, edit, and hot-reload dimension packs in a live Minecraft world."
+---
+
+Iris Studio is a dedicated development mode built for pack creators. When you open a Studio session, Iris spins up a temporary Minecraft world generated entirely from the dimension pack you are actively working on. Every JSON file you edit is picked up without restarting the server, and the world is automatically deleted when you close the session — keeping your server clean between work sessions.
+
+## Opening and closing a session
+
+To start working on a dimension pack, run the open command from in-game or console:
+
+```
+/iris studio open [dimension] [seed]
+```
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `dimension` | `default` | The load key of the dimension pack to develop |
+| `seed` | `1337` | Numeric seed used to generate the studio world |
+
+Close the session when you are done. The temporary world is deleted immediately:
+
+```
+/iris studio close
+```
+
+<Warning>
+Studio worlds are **not persistent**. Do not store anything in the studio world that you want to keep. All terrain and placed blocks are gone the moment you close the session.
+</Warning>
+
+## Creating a new pack
+
+If you are starting from scratch, use the create command to scaffold a new dimension pack:
+
+```
+/iris studio create <name> [template]
+```
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `name` | Yes | Name of the new pack (used as the load key) |
+| `template` | No | Copy an existing installed pack as the starting template |
+
+Iris creates the pack folder structure under `plugins/Iris/packs/<name>/` and, if `openVSCode` is enabled in settings, automatically opens a VSCode workspace for the new pack.
+
+## Hot-reloading changes
+
+The most powerful Studio feature is hot-reload. After editing any JSON file in the pack folder, reload the running engine without restarting the server:
+
+```
+/iris studio hotload
+```
+
+Iris re-reads every changed JSON file and applies the result to the live engine. Pair this with `/iris studio regen` (see below) to see your changes reflected in terrain immediately.
+
+<Tip>
+Keep a terminal open with your pack's JSON files in one monitor and your Minecraft client in another. Edit → save → `/iris studio hotload` → `/iris studio regen` is the fastest iteration loop available.
+</Tip>
+
+## Regenerating nearby chunks
+
+After a hotload, existing chunks on disk still reflect the old generation. Regenerate the chunks around you to see the latest output:
+
+```
+/iris studio regen [radius]
+```
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `radius` | `5` | Chunk radius around your position to regenerate |
+
+Iris deletes the affected chunks from the Mantle cache and re-generates them in place. The larger the radius, the longer it takes.
+
+## Vision map GUI
+
+The Vision map opens a real-time top-down rendering window that lets you visualize your dimension as it generates:
+
+```
+/iris studio map [world]
+```
+
+The window renders multiple data layers including biome colours, region boundaries, terrain heights, and object placement density. You can pan and zoom while the world continues generating around you. This is invaluable for checking that your biome ratios and region distributions match your design intent.
+
+<Note>
+The Vision map and all external GUI windows require `useServerLaunchedGuis` to be `true` in `settings.json`, and the server must be launched in an environment that supports a graphical display (i.e. not a headless Docker container without a virtual framebuffer).
+</Note>
+
+## Noise Explorer GUI
+
+The Noise Explorer lets you preview noise generators visually before committing them to a pack:
+
+```
+/iris studio noise
+```
+
+Open a specific generator from your pack with:
+
+```
+/iris studio explore <generator> [seed]
+```
+
+A window renders the generator output as a 2D height-map, allowing you to judge octave layering, scale, and interpolation method without regenerating any terrain.
+
+## Profiling performance
+
+Before distributing a pack, benchmark its noise complexity to catch expensive generators:
+
+```
+/iris studio profile <dimension>
+```
+
+Iris samples every noise style, interpolation method, generator, biome, and region in the pack and writes a ranked timing report to `plugins/Iris/profile.txt`. Review the file to find which generators contribute the most overhead and tune their noise styles or octave counts accordingly.
+
+## Command reference
+
+| Command | Description |
+|---------|-------------|
+| `/iris studio open [dimension] [seed]` | Open a studio world for the given dimension |
+| `/iris studio close` | Close the current studio session and delete its world |
+| `/iris studio create <name> [template]` | Scaffold a new dimension pack |
+| `/iris studio hotload` | Reload all changed JSON files into the live engine |
+| `/iris studio regen [radius]` | Regenerate nearby chunks to reflect hotloaded changes |
+| `/iris studio map [world]` | Open the Vision top-down map GUI |
+| `/iris studio noise` | Open the standalone Noise Explorer GUI |
+| `/iris studio explore <generator> [seed]` | Preview a specific generator in the Noise Explorer |
+| `/iris studio profile <dimension>` | Benchmark noise performance and write a report |
+| `/iris studio vscode <dimension>` | Generate or open the VSCode workspace for a pack |
+| `/iris studio update <dimension>` | Regenerate the VSCode schema after a plugin upgrade |
+
+## GUI requirements
+
+All external GUI windows (Vision map, Noise Explorer) require the server to launch with a graphical display available. Enable this in `settings.json`:
+
+```json
+{
+  "gui": {
+    "useServerLaunchedGuis": true
+  }
+}
+```
+
+If you are running the server inside a headless environment, consider using a virtual framebuffer (Xvfb on Linux) or disabling GUI features and relying on the in-game feedback commands instead.

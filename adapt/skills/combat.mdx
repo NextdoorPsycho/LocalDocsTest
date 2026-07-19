@@ -1,0 +1,291 @@
+---
+title: "Adapt Combat Skills: Swords, Hunter, Ranged, and More"
+sidebarTitle: "Combat Skills"
+description: "A full guide to Adapt's combat skills — Swords, Hunter, Ranged, Unarmed, Blocking, Nether, and TragOul — and every adaptation they offer."
+---
+
+Adapt's combat skills reward you for engaging with Minecraft's fight mechanics. Whether you prefer slashing with a sword, peppering enemies with arrows, brawling bare-handed, or wielding dark blood magic, each skill tree deepens the experience through passive adaptations you unlock and level up with Knowledge Orbs. Every adaptation listed here can be configured or disabled by server administrators.
+
+---
+
+## Swords
+
+The Swords skill activates whenever you deal damage with a sword. Its adaptations focus on adding status-effect pressure to your melee attacks.
+
+### Bloody Blade (Bleeding)
+
+**What it does:** Every sword hit has a chance to inflict a bleeding damage-over-time effect on the target. The chance and duration of bleeding increase with the adaptation's level, making sustained sword fights progressively more punishing for enemies.
+
+**How to unlock:** Open the Adapt GUI by right-clicking any bookshelf face and navigate to the Swords skill. Spend Knowledge Orbs to learn Bloody Blade, then continue investing to raise its level.
+
+**Notable behavior:** Bleeding is a custom DoT effect applied on top of normal sword damage. It stacks in severity as you level the adaptation, rewarding investment in this tree for players who fight frequently.
+
+---
+
+### Machete
+
+**What it does:** Left-clicking with a sword while this adaptation is active clears vegetation — grass, tall grass, flowers, and similar blocks — in an area around you. This keeps pathways through overgrown terrain clear without switching to a different tool.
+
+**How to unlock:** Learn Machete from the Swords skill branch in the GUI.
+
+**Notable behavior:** The clearance radius can scale with adaptation level. This adaptation is purely quality-of-life and deals no extra damage; it simply saves tool switches when moving through dense plant life.
+
+---
+
+### Poisoned Blade
+
+**What it does:** Sword hits have a chance to apply both poison and bleeding to the target simultaneously. The poison drains health steadily while the bleeding effect stacks on top, combining two separate damage-over-time sources into one strike.
+
+**How to unlock:** Learn Poisoned Blade from the Swords skill in the GUI and spend Knowledge to raise its level.
+
+**Notable behavior:** Because Poisoned Blade applies both poison and bleed, it pairs very well with Bloody Blade — both adaptations can trigger independently on the same hit, giving heavily invested Swords players strong sustained-damage output.
+
+---
+
+## Hunter
+
+The Hunter skill rewards you for taking damage and defeating mobs. Its adaptations activate reactively, granting short bursts of power when you're in danger or have just landed a kill.
+
+### Adrenaline
+
+**What it does:** When your health drops below a configurable threshold, Adrenaline grants you a damage boost. The closer you are to death, the more pronounced the effect, turning near-fatal encounters into an opportunity to turn the fight around.
+
+**How to unlock:** Learn Adrenaline from the Hunter skill branch. Higher levels widen the health window and increase the damage multiplier.
+
+**Notable behavior:** Adrenaline is purely an offensive effect — it increases damage output, not survivability. Pair it with Regen on Kill or Hunter Resistance if you want defensive coverage as well.
+
+<Tip>
+Adrenaline triggers passively as long as you are below the health threshold. There is nothing to activate manually — simply surviving at low health is enough.
+</Tip>
+
+---
+
+### Invisibility (Hunter Invis)
+
+**What it does:** When you take damage, you are briefly granted invisibility. This lets you duck out of sight immediately after being hit, break line of sight, and reposition. The duration scales with level, and the adaptation may optionally consume hunger points when it activates.
+
+**How to unlock:** Learn HunterInvis from the Hunter skill in the GUI.
+
+**Notable behavior:** Invisibility activates on taking damage, not on dealing it. Mobs that already have you targeted may continue tracking your last known position, so use the invisibility window to move laterally rather than simply standing still.
+
+---
+
+### Regen on Kill (Hunter Regen)
+
+**What it does:** Killing a mob triggers a brief regeneration effect, healing you over the following seconds. This makes clearing groups of enemies sustainable without relying on food or potions.
+
+**How to unlock:** Learn HunterRegen from the Hunter skill branch and level it up with Knowledge Orbs for a longer or stronger regeneration effect.
+
+**Notable behavior:** The regeneration fires on taking damage as well as on kills, depending on adaptation configuration. Check your server's adaptation config file if you want to tune exactly when the effect triggers.
+
+---
+
+### Speed on Hit (Hunter Speed)
+
+**What it does:** Landing a hit on a target grants a brief speed burst, letting you chase fleeing mobs or quickly close the gap on a target that knocks you back. Higher levels extend the duration of the speed effect.
+
+**How to unlock:** Learn HunterSpeed from the Hunter skill in the GUI.
+
+**Notable behavior:** Like most Hunter adaptations, this triggers reactively on taking damage in its base implementation. It pairs naturally with Adrenaline for a high-aggression playstyle that rewards staying in the fight.
+
+---
+
+## Ranged
+
+The Ranged skill grows as you use bows and crossbows. Its adaptations enhance arrow mechanics, add utility projectiles, and reward aerial combat.
+
+### Arrow Recovery
+
+**What it does:** When your arrow hits a target, there is a chance it is returned to your inventory rather than being lost. At low levels the recovery chance is around 10%; at maximum level it can reach roughly 80%, making arrow conservation nearly free for dedicated archers.
+
+**How to unlock:** Learn RangedArrowRecovery in the Ranged skill branch. Each additional level invested raises the recovery percentage.
+
+**Notable behavior:** Arrow recovery applies on hit, not on miss. Arrows that miss targets or land in the ground are not recovered — accurate shooting is rewarded.
+
+---
+
+### Piercing
+
+**What it does:** Your arrows gain increased pierce level, allowing them to pass through multiple entities in a line. The number of targets a single arrow can pierce scales with the adaptation's level.
+
+**How to unlock:** Learn RangedPiercing from the Ranged skill in the GUI and invest Knowledge to increase pierce depth.
+
+**Notable behavior:** Piercing works on top of any Piercing enchantment already on your bow. Stacking both can make you highly effective against tightly grouped mobs.
+
+---
+
+### Lunge Shot
+
+**What it does:** If you fire an arrow while airborne (jumping or falling), you are launched backward by the shot's recoil. This allows for dynamic aerial repositioning — jump, shoot, and land in a new position before an enemy can close the gap.
+
+**How to unlock:** Learn RangedLungeShot from the Ranged skill. The backward launch force scales with level.
+
+**Notable behavior:** Lunge Shot only triggers mid-air. Standing still on the ground fires arrows normally. Use it to create hit-and-run opportunities on tight terrain or while fighting from elevated positions.
+
+---
+
+### Web Bombs
+
+**What it does:** You gain the ability to throw special snowball-like projectiles that create a temporary patch of cobwebs on impact. Enemies caught in the web are slowed dramatically. The cobwebs disappear after a short time.
+
+**How to unlock:** Learn RangedWebBomb from the Ranged skill branch.
+
+**Notable behavior:** Web Bombs use a separate projectile item, not your regular arrows. They are a crowd-control tool rather than a damage option and work especially well for defending a position or escaping melee attackers.
+
+---
+
+### Force Shot
+
+**What it does:** Your arrows leave your bow with increased velocity, giving them a flatter trajectory and more knockback on impact. Targets are pushed back further when struck, helping you maintain distance.
+
+**How to unlock:** Learn RangedForce from the Ranged skill and level it to raise projectile speed and knockback force.
+
+**Notable behavior:** The increased velocity also makes long-range shots easier to aim since the arrow drops less over distance. At high levels, Force Shot combined with Piercing can dominate open-field combat.
+
+---
+
+## Unarmed
+
+The Unarmed skill grows when you fight with an empty hand. Its adaptations reward bare-knuckle combat with damage scaling that punishes enemies who underestimate you.
+
+### Glass Cannon
+
+**What it does:** Your unarmed damage is amplified inversely proportional to how much armor you are wearing. The less armor you have equipped, the harder you hit. At zero armor, the damage bonus is at its maximum.
+
+**How to unlock:** Learn UnarmedGlassCannon from the Unarmed skill in the GUI.
+
+**Notable behavior:** The name reflects the tradeoff — you hit very hard but you are fragile. Pair with high-mobility adaptations from Agility or Stealth to compensate for the lack of protection.
+
+---
+
+### Sucker Punch
+
+**What it does:** When you hit an enemy while sprinting toward them, your unarmed strike deals amplified damage. The bonus scales with adaptation level and rewards aggressive, forward-charging playstyle.
+
+**How to unlock:** Learn UnarmedSuckerPunch from the Unarmed skill branch.
+
+**Notable behavior:** The sprint requirement makes this a burst-opener rather than a sustained damage tool. Sprint toward your target for the bonus hit, then continue fighting normally.
+
+---
+
+### Power
+
+**What it does:** A passive, always-on unarmed damage increase. Every hit you land without a weapon in your hand deals more damage, with the bonus scaling linearly with the adaptation's level.
+
+**How to unlock:** Learn UnarmedPower from the Unarmed skill. This is the foundational adaptation for any unarmed build.
+
+**Notable behavior:** Power stacks multiplicatively with Glass Cannon. If you are running a full Unarmed build, unlocking and maxing Power first gives the strongest baseline to build from.
+
+---
+
+## Blocking
+
+The Blocking skill rewards defensive play and crafting armor. Its two adaptations improve how you equip and craft protective gear.
+
+### Armor Crafting (Chain Armorer)
+
+**What it does:** Unlocks a crafting recipe to create chainmail armor using iron nuggets. Chainmail is otherwise unobtainable through crafting in vanilla Minecraft, making this adaptation genuinely useful for players who want the aesthetic or the specific protection values of chainmail.
+
+**How to unlock:** Learn BlockingChainArmorer from the Blocking skill in the GUI.
+
+**Notable behavior:** This is a recipe-only adaptation — no active ability is involved. Simply having it learned makes the chainmail crafting recipes available to you.
+
+---
+
+### Multi-Armor
+
+**What it does:** Combines a chestplate and an elytra into a single custom item called MultiArmor. The item auto-switches between providing elytra flight and full chestplate protection depending on context, freeing up the need to manually swap between the two.
+
+**How to unlock:** Learn BlockingMultiArmor from the Blocking skill.
+
+**Notable behavior:** MultiArmor requires crafting or combining the items using a specific process unlocked by this adaptation. The resulting item behaves as both a chestplate and an elytra, making it one of the most practical quality-of-life adaptations in the game for players who use both regularly.
+
+<Tip>
+Multi-Armor is especially valuable on servers with flight-heavy exploration, since you never have to sacrifice armor protection just to glide.
+</Tip>
+
+---
+
+## Nether
+
+The Nether skill grows from spending time in and engaging with the Nether dimension and its mobs. Its adaptations build resistance to the hazards you face there.
+
+### Fire Resistance
+
+**What it does:** Gives you a scaling chance to completely negate fire and lava damage. At low levels the chance is modest; at higher levels it triggers frequently enough to make traversing lava lakes significantly safer.
+
+**How to unlock:** Learn NetherFireResist from the Nether skill branch and level it for a higher negation chance.
+
+**Notable behavior:** This is a chance-based mitigation, not a constant immunity. You can still take fire damage at lower levels, so do not rely on it as your only protection near lava.
+
+---
+
+### Wither Resistance
+
+**What it does:** Reduces the chance that wither damage affects you. The negation chance scales with both the adaptation level and the number of netherite armor pieces you are wearing, rewarding players who commit to full netherite gear.
+
+**How to unlock:** Learn NetherWitherResist from the Nether skill.
+
+**Notable behavior:** Since resistance scales with netherite armor count, this adaptation synergizes strongly with a full netherite equipment set. Fighting the Wither boss becomes considerably more manageable with both maxed adaptation levels and full netherite.
+
+---
+
+### Skull Launch
+
+**What it does:** While holding a wither skull item, left-clicking launches it as a live wither skull projectile. The skull travels in the direction you are facing and explodes on impact, just like a wither skull fired by the Wither boss itself.
+
+**How to unlock:** Learn NetherSkullYeet from the Nether skill branch.
+
+**Notable behavior:** Wither skulls must be in your hand to launch them. Each use consumes one skull from your inventory, so stock up before using this offensively. The projectile deals Wither damage on impact, making it dangerous against players and mobs alike.
+
+<Warning>
+Wither skull explosions can destroy blocks and deal significant damage. Use Skull Launch carefully in built-up areas or near structures you want to preserve.
+</Warning>
+
+---
+
+## TragOul
+
+TragOul is Adapt's blood magic skill tree. Its adaptations center on dealing damage to heal yourself, spreading damage to nearby enemies, and punishing attackers with reflected damage. It is one of the more aggressive and high-risk skill trees in the plugin.
+
+### Damage Globe
+
+**What it does:** Distributes the damage you deal in melee to all nearby entities as area-of-effect damage. When you hit one enemy, surrounding enemies also take damage, making TragOul extremely effective against grouped mobs.
+
+**How to unlock:** Learn TragoulGlobe from the TragOul skill in the GUI and invest Knowledge to widen the AoE radius and increase distributed damage.
+
+**Notable behavior:** The damage globe distributes the damage you deal, not additional bonus damage — it does not multiply your output, it spreads it. At higher levels the radius widens and the effect becomes more impactful.
+
+---
+
+### Lifesteal
+
+**What it does:** A percentage of the damage you deal in melee is returned to you as healing. Higher adaptation levels increase the healing percentage, making sustained combat self-sufficient.
+
+**How to unlock:** Learn TragoulHealing from the TragOul skill branch.
+
+**Notable behavior:** Lifesteal only triggers on melee hits. It does not apply to AoE from Damage Globe or other sources. For maximum healing uptime, stay in melee range and land consistent hits.
+
+---
+
+### Seeking Lances
+
+**What it does:** Spawns homing projectiles that seek out nearby enemies. If a target is killed by a lance, new lances chain to additional nearby enemies, letting a single activation cascade through groups. The number and speed of lances scale with adaptation level.
+
+**How to unlock:** Learn TragoulLance from the TragOul skill.
+
+**Notable behavior:** Lances chain on kill, meaning the adaptation rewards fighting large groups. A single well-placed activation can clear several clustered enemies in sequence.
+
+---
+
+### Thorns Reflect
+
+**What it does:** Reflects a portion of incoming damage back to your attacker. Both melee hits and projectile hits are reflected. The percentage of damage returned scales with adaptation level.
+
+**How to unlock:** Learn TragoulThorns from the TragOul skill branch.
+
+**Notable behavior:** Thorns Reflect and Lifesteal form the core defensive loop of a TragOul build — you heal off your own attacks and punish enemies who attack you. Together with Damage Globe, this creates a powerful close-range combat style where staying in the middle of a fight is actively rewarded.
+
+<Note>
+TragOul's adaptations work best in combination. A fully invested TragOul player who heals on hit, reflects damage, and spreads AoE is difficult to stop in melee but must stay engaged to maintain the benefits.
+</Note>

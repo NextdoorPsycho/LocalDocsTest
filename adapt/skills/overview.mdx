@@ -1,0 +1,74 @@
+---
+title: "Adapt Skills Reference: All 22 Skill Lines"
+sidebarTitle: "All Skills"
+description: "A complete reference for all 22 skill lines in Adapt, including each skill's focus area, what it does, and how many Adaptations it contains."
+---
+
+Adapt ships with 22 skill lines that cover every major style of Minecraft play. Each skill tracks its own independent XP, levels independently of all others, and contains a set of Adaptations you can learn with Knowledge. This page lists every skill with a description of what it does and a summary of its Adaptations.
+
+<Note>
+  Adapt contains **110+ individual Adaptations** across all 22 skills. The counts shown below reflect the current release. Server administrators can disable any skill or Adaptation individually through the config files in `plugins/adapt/adapt/`.
+</Note>
+
+## Complete Skill Reference
+
+| Skill | Focus | Adaptations | Description |
+|---|---|---|---|
+| **Agility** | Movement | 4 | Speed, armor while sprinting, enhanced jumping, and wall-jumping — making you harder to catch and faster to respond. |
+| **Architect** | Building | 5 | Teleporting note block elevators, temporary glass scaffolding, bare-handed silk-touch glass, 3×3 block placement preview, and wireless redstone remote-trigger. |
+| **Axes** | Combat / Gathering | 6 | Tree felling by right-clicking a log, vein-mining connected wood or leaves, AoE ground smash while sneaking, drop-to-inventory, and log type conversion recipes. |
+| **Blocking** | Defense | 2 | Chainmail armor crafted from iron nuggets, and a MultiArmor item that combines a chestplate and elytra into a single auto-switching piece. |
+| **Brewing** | Crafting | 13 | Thirteen new potion recipes including Absorption, Blindness, Darkness, Haste, Health Boost, and more, plus accelerated brewing near lava or fire. |
+| **Chronos** | Time / Magic | 4 | Bottled time mechanics: instant recall, time bombs, temporal echo effects. One of Adapt's most unique and experimental skill lines. |
+| **Crafting** | Crafting | 7 | Craftable backpacks (bundles), deconstruction via shears, leather from rotten flesh, ore block reconstruction, mob skull recipes, portable crafting stations, and XP from crafting. |
+| **Discovery** | Exploration | 4 | Rewards exploration: armor points from nearby block hardness, XP distribution to random skills when gaining vanilla XP, villager-interaction XP, and damage-reduction from XP levels. |
+| **Enchanting** | Magic | 3 | Return lapis lazuli on enchanting, apply enchanted books directly by cursor-swapping in inventory, and recover XP orbs when enchanting. |
+| **Excavation** | Gathering | 4 | Shovel drops go straight to inventory, Haste aura on first dig, an omni-tool that auto-switches tool types, and spelunker ore detection with glowberries. |
+| **Herbalism** | Gathering | 10 | Hoe drop-to-inventory, growth aura for nearby crops, bonus food saturation, damage converted to hunger, seed/food drops from grass, auto-replant on harvest, and several new crafting recipes (cobweb, mushroom blocks, mycelium, grass block). |
+| **Hunter** | Combat | 9 | Survival toolkit: adrenaline damage boost at low health, invisibility on taking damage, and on-hit buffs including jump boost, luck, regen, resistance, speed, and strength. |
+| **Nether** | Combat / Survival | 3 | Chance to negate fire damage, chance to negate wither damage (scales with netherite armor), and wither skull launching by left-clicking with a skull. |
+| **Pickaxe** | Gathering | 5 | Auto-smelt ores on mine, right-click chisel to extract raw drops, pickaxe drops to inventory, silk-touch spawner pickup, and vein-mining connected ores and obsidian. |
+| **Ranged** | Combat | 5 | Arrow recovery chance (up to 80%), increased projectile velocity, backward lunge shot while airborne, increased arrow pierce level, and throwable cobweb bombs. |
+| **Rift** | Magic | 7 | Remote container access via bound ender pearl, blink teleport while sprinting mid-air, levitation removal with slow fall, portable ender chest access, rift gate waypoints via eye of ender, pearl/eye damage resistance, and enderman aggro prevention. |
+| **Seaborne** | Exploration | 5 | Bonus fish drops and XP, water breathing while submerged, dolphin's grace while swimming, Haste underwater, and night vision underwater. |
+| **Stealth** | Utility | 5 | Enderman aggro prevention, regenerating ghost armor, night vision while sneaking, item auto-collect while sneaking, and speed while sneaking. |
+| **Swords** | Combat | 3 | Bleeding damage-over-time on sword hits, area vegetation clearing with a sword, and poison plus bleed on sword hits. |
+| **Taming** | Utility | 3 | Increase tamed pet attack damage, increase tamed pet max health, and grant regeneration to tamed pets when they take damage. |
+| **TragOul** | Magic | 4 | AoE damage globe distributed to nearby enemies, lifesteal healing on melee hit, seeking lances that chain between enemies on kill, and thorns damage reflection. |
+| **Unarmed** | Combat | 3 | Glass cannon unarmed damage inversely proportional to armor, passive unarmed damage scaling with level, and amplified unarmed damage while sprinting. |
+
+## Adaptations at a Glance
+
+Each skill's Adaptations follow a naming convention: the skill name followed by the Adaptation's function. For example, `PickaxeVeinminer` belongs to the Pickaxe skill and provides vein mining. This makes it straightforward to identify which skill's config file controls a given Adaptation.
+
+<Tip>
+  To disable a single Adaptation for all players, open its config file at `plugins/adapt/adapt/adaptations/<AdaptationName>.toml` and set `enabled: false`. The change hot-reloads automatically.
+</Tip>
+
+## Skills by Category
+
+If you're looking for abilities that serve a particular purpose, here's a quick category view:
+
+### Combat Skills
+Fight mobs and players more effectively.
+
+**Axes** · **Hunter** · **Nether** · **Ranged** · **Swords** · **TragOul** · **Unarmed**
+
+### Gathering Skills
+Mine, dig, and harvest more efficiently.
+
+**Excavation** · **Herbalism** · **Pickaxe**
+
+### Crafting & Magic Skills
+Unlock new recipes, enchantments, and arcane abilities.
+
+**Architect** · **Brewing** · **Chronos** · **Crafting** · **Enchanting** · **Rift**
+
+### Exploration & Utility Skills
+Traverse the world more easily and gain passive advantages.
+
+**Agility** · **Blocking** · **Discovery** · **Seaborne** · **Stealth** · **Taming**
+
+---
+
+For a conceptual overview of how skills and Adaptations work together, see [Skills & Adaptations](/adapt/concepts/skills-adaptations). For information on how XP is earned and how levels scale, see [Progression](/adapt/concepts/progression).

@@ -1,0 +1,158 @@
+---
+title: "Creating and Managing Iris Worlds on Your Server"
+sidebarTitle: "Creating Worlds"
+description: "Learn how to create, load, unload, and manage Iris worlds via commands or bukkit.yml generator registration."
+---
+
+Iris gives you several ways to spin up a world: a single command that creates and loads everything on the spot, or a static entry in `bukkit.yml` that registers Iris as the generator for a world that Bukkit manages at startup. This page covers both approaches, the companion management commands, and the quick-info commands you'll reach for during day-to-day administration.
+
+## Creating worlds via commands
+
+The `/iris` command (aliases `/ir` and `/irs`) is your primary interface. All subcommands can be typed in-game or from the server console.
+
+### `/iris create`
+
+```
+/iris create <name> [type] [seed] [main]
+```
+
+Creates a brand-new Iris world and loads it immediately.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `name` | ✅ | The folder name for the world. Cannot be `iris` or `benchmark`. |
+| `type` | ❌ | The dimension pack to use (e.g. `overworld`, `mars`). Defaults to `default`. |
+| `seed` | ❌ | Long integer seed for generation. Defaults to `1337`. |
+| `main` | ❌ | Set to `true` to make this world the server's main world on next restart. |
+
+```
+/iris create MyWorld overworld 123456
+/iris create MarsWorld mars
+/iris create HubWorld flat 0 true
+```
+
+<Note>
+Setting `main` to `true` queues a `server.properties` update that takes effect when the server restarts. Data from the old main world (advancements, playerdata, stats) is copied across automatically.
+</Note>
+
+### `/iris teleport`
+
+```
+/iris teleport <world> [player]
+```
+
+Teleports you — or another online player — to the spawn point of any loaded world. Useful for quickly switching between your Iris worlds after creation.
+
+```
+/iris teleport MyWorld
+/iris teleport MarsWorld Steve
+```
+
+### `/iris worlds`
+
+```
+/iris worlds
+```
+
+Prints a list of every loaded Bukkit world alongside any Iris-managed worlds, including their dimension pack and seed.
+
+### `/iris remove`
+
+```
+/iris remove <world> [delete]
+```
+
+Unloads a world from memory. Pass `delete=true` to also permanently remove the world folder from disk.
+
+<Warning>
+`/iris remove <world> true` is **irreversible**. The entire world directory is deleted. Make sure you have a backup before confirming. Always evacuate players first with `/iris evacuate`.
+</Warning>
+
+### `/iris loadWorld`
+
+```
+/iris loadWorld <name>
+```
+
+Loads a world that already exists on disk but is not currently active. Iris detects the generator from the world's level data and re-attaches the correct dimension pack.
+
+### `/iris unloadWorld`
+
+```
+/iris unloadWorld <world>
+```
+
+Unloads a world from memory without deleting it. The world folder is left untouched on disk and can be reloaded with `/iris loadWorld` later.
+
+### `/iris evacuate`
+
+```
+/iris evacuate <world>
+```
+
+Moves every player currently inside the target world to a safe fallback world. Run this before unloading, removing, or performing maintenance on a world to avoid kicking players with an error.
+
+---
+
+## Creating worlds via bukkit.yml
+
+You can also register a world as an Iris-generated world directly in your server's `bukkit.yml`. Bukkit will create the world automatically at startup, using Iris as the chunk generator.
+
+```yaml
+worlds:
+  MyWorld:
+    generator: Iris:overworld
+  MarsWorld:
+    generator: Iris:mars
+```
+
+The value after the colon (`overworld`, `mars`) is the **dimension pack name** — it must match a pack folder under `plugins/Iris/packs/`. If the world folder doesn't exist yet, Bukkit creates it on first boot and Iris immediately begins generating with the specified pack.
+
+<Tip>
+The `bukkit.yml` approach is ideal for production servers where you want worlds to always load at startup without needing an admin to run a command. Use `/iris create` when you need to spin up a world dynamically at runtime.
+</Tip>
+
+---
+
+## World info commands
+
+These commands are useful while exploring or debugging an Iris world.
+
+### `/iris what biome`
+
+Prints the Iris biome key and Minecraft biome derivative at your current position. Works only inside an Iris world.
+
+### `/iris what region`
+
+Prints the Iris region key and display name for the chunk you're standing in.
+
+### `/iris height`
+
+Prints the minimum and maximum Y values (build height) configured for the current Iris world.
+
+### `/iris metrics`
+
+Displays live generation performance metrics: chunk throughput, average generation time, and engine thread utilisation. Handy when tuning server performance or diagnosing slowdowns.
+
+### `/iris version`
+
+Prints the currently installed Iris plugin version and any update notices. Run this first when asking for support.
+
+---
+
+## Quick reference
+
+| Command | What it does |
+|---------|--------------|
+| `/iris create <name> [type] [seed] [main]` | Create a new Iris world |
+| `/iris teleport <world> [player]` | Teleport to a world |
+| `/iris worlds` | List all worlds |
+| `/iris loadWorld <name>` | Load a world from disk |
+| `/iris unloadWorld <world>` | Unload a world from memory |
+| `/iris evacuate <world>` | Move all players out of a world |
+| `/iris remove <world> [delete]` | Unload or permanently delete a world |
+| `/iris what biome` | Current biome info |
+| `/iris what region` | Current region info |
+| `/iris height` | World height range |
+| `/iris metrics` | Generation performance stats |
+| `/iris version` | Plugin version |

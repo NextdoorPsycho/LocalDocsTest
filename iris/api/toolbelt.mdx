@@ -1,0 +1,193 @@
+---
+title: "IrisToolbelt: Java API for Iris World Generation"
+sidebarTitle: "IrisToolbelt API"
+description: "Use the IrisToolbelt Java API to interact with Iris worlds, engines, and pregeneration from within your own Bukkit plugin."
+---
+
+`IrisToolbelt` is the primary entry point for every programmatic interaction with Iris. From checking whether a world uses Iris generation, to creating new worlds at runtime and reading 3D spatial data from the Mantle system, all of that flows through this single utility class. If you are building a plugin that needs to coexist with or extend Iris, `IrisToolbelt` is where you start.
+
+## Adding Iris as a Dependency
+
+You should declare Iris as a **soft dependency** so your plugin still loads even when Iris is absent. Add the following line to your `plugin.yml`:
+
+```yaml
+softdepend: [Iris]
+```
+
+When Iris is not present you will want to guard every `IrisToolbelt` call with a runtime availability check — for example by testing whether the `Iris` plugin is enabled — before calling any method.
+
+<Note>
+  Iris does not currently publish to a central Maven repository. Reference it as
+  a local JAR dependency or a GitHub Packages artifact in your build script.
+</Note>
+
+## Checking Whether a World Uses Iris
+
+Before you call any other API method you should verify that the target world is actually managed by Iris. `IrisToolbelt.isIrisWorld(World)` performs this check in one call:
+
+```java
+import com.volmit.iris.core.tools.IrisToolbelt;
+import org.bukkit.World;
+
+// Returns true if the world's chunk generator is an Iris PlatformChunkGenerator.
+boolean isIris = IrisToolbelt.isIrisWorld(world);
+
+if (isIris) {
+    // safe to call other IrisToolbelt methods for this world
+}
+```
+
+The method returns `false` when the supplied `World` reference is `null`, so you do not need a separate null-guard before calling it.
+
+## Accessing the Engine for a World
+
+The `Engine` is the heart of an active Iris world. You reach it by first retrieving the `PlatformChunkGenerator` via `IrisToolbelt.access(World)`, then calling `getEngine()` on it:
+
+```java
+import com.volmit.iris.core.tools.IrisToolbelt;
+import com.volmit.iris.engine.framework.Engine;
+import com.volmit.iris.engine.platform.PlatformChunkGenerator;
+import org.bukkit.World;
+
+PlatformChunkGenerator gen = IrisToolbelt.access(world);
+
+if (gen != null) {
+    Engine engine = gen.getEngine();
+    // engine is now ready for biome queries, height lookups, and more
+}
+```
+
+`access(world)` returns `null` when the world is not an Iris world, so always guard against that. The returned `PlatformChunkGenerator` interface also exposes `isStudio()`, which tells you whether the world is running in development (Studio) mode or production mode.
+
+## Creating a World Programmatically
+
+`IrisToolbelt.createWorld()` returns an `IrisCreator` builder that uses Lombok fluent-style setters. Each setter returns `this`, so you can chain the whole configuration and end with `create()`:
+
+```java
+import com.volmit.iris.core.tools.IrisToolbelt;
+import org.bukkit.World;
+
+// Must NOT be called on the main server thread.
+World world = IrisToolbelt.createWorld()
+    .name("myWorld")       // folder / world name
+    .dimension("overworld") // pack id in the packs folder
+    .seed(12345L)           // world seed
+    .create();              // throws IrisException on failure
+```
+
+<Warning>
+  `IrisCreator.create()` **blocks the calling thread** while the world is set
+  up and will throw `IrisException` if it is invoked on the main thread. Always
+  call it from an async task — for example inside
+  `Bukkit.getScheduler().runTaskAsynchronously(...)`.
+</Warning>
+
+The `dimension` value can be a local pack folder name, a GitHub repository in the form `Username/repository`, or `Username/repository/branch`. If the pack is not already present, Iris will attempt to download it automatically.
+
+## Pregeneration
+
+You can kick off a pregeneration job for any Iris world with `IrisToolbelt.pregenerate(PregenTask, World)`. Build the task with `PregenTask.builder()`, specifying a centre region coordinate and a radius measured in **regions** (one region = 512 blocks = 32 chunks):
+
+```java
+import com.volmit.iris.core.pregenerator.PregenTask;
+import com.volmit.iris.core.tools.IrisToolbelt;
+import com.volmit.iris.util.math.Position2;
+
+PregenTask task = PregenTask.builder()
+    .center(new Position2(0, 0)) // region coordinate, not block coordinate
+    .radiusX(4)                  // 4 regions wide  (~2 048 blocks)
+    .radiusZ(4)                  // 4 regions deep  (~2 048 blocks)
+    .build();
+
+// Returns a PregeneratorJob that has already been started.
+IrisToolbelt.pregenerate(task, world);
+```
+
+The returned `PregeneratorJob` can be used to monitor progress or cancel the task. When the supplied world is an Iris world, Iris automatically selects the most efficient generation method (Hybrid or headless) and optionally uses chunk caching based on your server's configuration.
+
+## Evacuating Players
+
+When you need to unload or delete an Iris world, evacuate its players first so they are not stranded. `evacuate(World)` teleports every player in the world to the spawn location of the first available alternative world, or kicks them if no other world exists:
+
+```java
+import com.volmit.iris.core.tools.IrisToolbelt;
+
+// Returns true if at least one other world was available to teleport into.
+boolean success = IrisToolbelt.evacuate(world);
+```
+
+An overload lets you attach a reason message that is appended to the standard evacuation notice:
+
+```java
+IrisToolbelt.evacuate(world, "The server is resetting this world.");
+```
+
+## Mantle Data (3D Spatial Storage)
+
+The Mantle is Iris's internal voxel-scale data layer that runs alongside the chunk system. You can read arbitrary typed data your own code has stored in the Mantle and remove it when it is no longer needed:
+
+```java
+import com.volmit.iris.core.tools.IrisToolbelt;
+
+// Read a value stored at block coordinates (x, y, z).
+// Returns null if no value of that type is stored at that position,
+// or if the world is not an Iris world.
+MyClass data = IrisToolbelt.getMantleData(world, x, y, z, MyClass.class);
+
+// Remove a value from the Mantle at block coordinates (x, y, z).
+IrisToolbelt.deleteMantleData(world, x, y, z, MyClass.class);
+```
+
+The y-coordinate is automatically adjusted for the world's minimum height internally, so you can pass raw world-space block Y values directly.
+
+<Note>
+  If you want Iris to retain your custom Mantle data across chunk slices, call
+  `IrisToolbelt.retainMantleDataForSlice(MyClass.class.getName())` during your
+  plugin's `onEnable`. Without this, slice data may be evicted during memory
+  pressure trimming.
+</Note>
+
+## Working with the Engine Object
+
+Once you have an `Engine` reference you can query almost everything about the live world state:
+
+| Method | Return type | Description |
+|---|---|---|
+| `engine.getBiome(x, y, z)` | `IrisBiome` | Returns the Iris biome at the given block coordinates. Below the surface this returns the cave biome; at or above the surface it returns the surface biome. |
+| `engine.getSurfaceBiome(x, z)` | `IrisBiome` | Returns the surface biome regardless of Y. |
+| `engine.getHeight(x, z)` | `int` | Returns the surface height at the given block X/Z. |
+| `engine.getRegion(x, z)` | `IrisRegion` | Returns the Iris region at the given block X/Z. |
+| `engine.getDimension()` | `IrisDimension` | Returns the loaded `IrisDimension` configuration object. |
+| `engine.getData()` | `IrisData` | Returns the `IrisData` manager for loading any resource from the active dimension pack. |
+| `engine.getMantle()` | `EngineMantle` | Provides direct access to the Mantle for advanced spatial queries. |
+| `engine.getSeedManager().getSeed()` | `long` | Returns the world seed Iris is using. |
+| `engine.getGeneratedPerSecond()` | `double` | Returns the current chunks-per-second generation throughput. |
+
+A typical biome-inspection routine looks like this:
+
+```java
+Engine engine = gen.getEngine();
+
+if (engine != null) {
+    IrisBiome biome = engine.getBiome(
+        location.getBlockX(),
+        location.getBlockY(),
+        location.getBlockZ()
+    );
+
+    String biomeName   = biome.getName();      // display name
+    String biomeKey    = biome.getLoadKey();   // internal id used in JSON
+    int    surfaceHeight = engine.getHeight(location.getBlockX(), location.getBlockZ());
+}
+```
+
+## Removing a World from Bukkit Configuration
+
+After you have fully unloaded a world you can clean up the Bukkit `bukkit.yml` generator entry with:
+
+```java
+// Throws IOException if the file cannot be written.
+IrisToolbelt.removeWorld(world);
+```
+
+This is the same operation Iris performs internally when a Studio world is closed.

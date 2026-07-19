@@ -1,0 +1,77 @@
+---
+title: "Adapt: Passive Skills and Abilities for Minecraft Servers"
+sidebarTitle: "Introduction"
+description: "Adapt adds 22 passive skill lines and 110+ abilities to your Minecraft server. Players level up naturally — no grinding, just playing."
+---
+
+Adapt is a drag-and-drop plugin for Paper and Spigot servers that layers a rich passive progression system on top of vanilla Minecraft. Players earn experience in 22 skill categories simply by doing what they already do — mining, building, brewing, fighting — and spend the Knowledge currency they accumulate on Adaptations: passive abilities that improve their gameplay in meaningful but balanced ways. Because every Adaptation costs Power to keep active and the Power pool is finite, players specialize instead of unlocking everything at once. The result is a system that feels rewarding without ever feeling mandatory.
+
+<CardGroup cols={3}>
+  <Card title="22 Skills" icon="layer-group">
+    From Agility and Axes to TragOul and Unarmed — every playstyle has a dedicated skill line.
+  </Card>
+  <Card title="110+ Adaptations" icon="bolt">
+    Individual passive abilities inside each skill, each upgradeable across multiple levels.
+  </Card>
+  <Card title="Knowledge Economy" icon="book-open">
+    Spend Knowledge — earned passively or from Knowledge Orb items — to learn and upgrade Adaptations.
+  </Card>
+  <Card title="Fully Configurable" icon="sliders">
+    Every Adaptation can be individually disabled, and every value (XP curves, costs, levels) is tunable.
+  </Card>
+  <Card title="Land Protection Support" icon="shield-halved">
+    Native integrations with WorldGuard, GriefDefender, GriefPrevention, Factions, Residence, and more.
+  </Card>
+  <Card title="Multi-Server Ready" icon="server">
+    Optional Redis and SQL backends let you share player data across a network of servers.
+  </Card>
+</CardGroup>
+
+## How It Works
+
+Adapt's progression loop has four moving parts:
+
+| Concept | What it is |
+|---|---|
+| **XP** | Earned by performing skill-relevant actions in normal gameplay. Mining gives Pickaxe XP; crafting gives Crafting XP; fighting gives Swords or Hunter XP. |
+| **Skill Level** | Each of the 22 skills levels up independently as you accumulate XP in that skill. |
+| **Knowledge** | A separate currency earned passively through skill usage (and from Knowledge Orb items). Used to learn and upgrade Adaptations. |
+| **Power** | A finite resource that determines how many Adaptations you can have active at once, encouraging specialization. |
+
+### No Grinding Required
+
+Adapt is intentionally anti-grind. Its diminishing returns system (called Farm Prevention) reduces XP gains when you repeat the same action in quick succession. Play diversely and progress naturally — spam-mining the same block for hours yields rapidly shrinking returns.
+
+### Opening the GUI
+
+Right-click any **Bookshelf face** to open the Adapt Skills GUI. From there you can browse all 22 skills, see your current level in each, review available Adaptations, and spend Knowledge to learn or upgrade them.
+
+<Tip>
+  Server admins can change the activator block from Bookshelf to anything else by editing `adaptActivatorBlock` in `plugins/adapt/adapt/adapt.toml`.
+</Tip>
+
+## Supported Environments
+
+| Requirement | Details |
+|---|---|
+| **Java** | Java 21 or newer |
+| **Server software** | Paper or Spigot |
+| **Minecraft versions** | 1.20.2, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 |
+
+<Note>
+  Adapt targets the Paper API and works on Spigot. Forks that deviate significantly from either may encounter issues.
+</Note>
+
+## Skill Overview
+
+Adapt ships with 22 thematic skill lines covering every major style of Minecraft play:
+
+**Combat:** Axes · Blocking · Hunter · Nether · Ranged · Swords · TragOul · Unarmed
+
+**Gathering:** Excavation · Herbalism · Pickaxe
+
+**Crafting & Magic:** Architect · Brewing · Chronos · Crafting · Enchanting · Rift
+
+**Exploration & Utility:** Agility · Discovery · Seaborne · Stealth · Taming
+
+For a full breakdown of every skill and its Adaptations, see the [Skills Reference](/adapt/skills/overview).

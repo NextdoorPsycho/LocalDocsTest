@@ -1,0 +1,252 @@
+---
+title: "Iris Pregeneration Commands Reference"
+sidebarTitle: "Pregen Commands"
+description: "Detailed parameter reference for all Iris pregeneration commands: Standard, Lazy, Turbo pregen, and the Chunk Updater."
+---
+
+Iris provides three pregeneration engines and a chunk updater, each accessible through a different command path. This page documents every parameter for every pregen-related command. For guidance on choosing the right mode, see the [Pregeneration guide](/iris/worlds/pregeneration).
+
+---
+
+## Standard Pregen (`/iris pregen`)
+
+Standard pregen generates a contiguous square of chunks at a steady rate. It does not persist across server restarts.
+
+### `/iris pregen start`
+
+Start a new pregeneration task.
+
+<ParamField path="radius" type="integer" required>
+  The radius of the area to generate, in **blocks**, measured from the center point. The minimum enforced value is `1024` — smaller values are silently raised.
+</ParamField>
+
+<ParamField path="world" type="World" required>
+  The name of the Iris world to pregenerate. Must already be loaded.
+</ParamField>
+
+<ParamField path="center" type="Vector" default="0,0">
+  The `x,z` coordinate of the center of the pregen area. Pass `me` to use your current position. Defaults to `0,0` (world origin).
+</ParamField>
+
+<ParamField path="gui" type="boolean" default="true">
+  Whether to display the Iris pregen GUI overlay. Requires the server to support server-side GUIs. Disable on headless or console-only deployments.
+</ParamField>
+
+```bash
+# 10 000-block radius around origin with GUI
+/iris pregen start 10000 MyWorld
+
+# 5 000-block radius centred on 500,500 without GUI
+/iris pregen start 5000 MyWorld 500,500 false
+
+# Centred on your own position
+/iris pregen start 8000 MyWorld me true
+```
+
+---
+
+### `/iris pregen pause`
+
+Toggle the active pregen task between **paused** and **running**. The current chunk position is preserved while paused.
+
+```bash
+/iris pregen pause
+```
+
+No parameters. Prints a confirmation message showing the new state (`Paused` or `Running`).
+
+---
+
+### `/iris pregen stop`
+
+Stop the active pregen task and finalise open MCA region files. Progress to the stop point is written to disk.
+
+```bash
+/iris pregen stop
+```
+
+<Note>
+Standard pregen cannot be resumed after stopping. If you need restart resilience, use Lazy or Turbo pregen instead.
+</Note>
+
+---
+
+## Lazy Pregen (`/iris dev lazypregen`)
+
+Lazy pregen runs in the background at a configurable rate. It saves state to `lazygen.json` in the world folder, so it survives server restarts automatically.
+
+### `/iris dev lazypregen start`
+
+Start a lazy pregen task for a world.
+
+<ParamField path="radius" type="integer" required>
+  Radius in **blocks** from the world origin to pregenerate.
+</ParamField>
+
+<ParamField path="world" type="World" required>
+  The target Iris world. A `lazygen.json` file must not already exist for this world — if it does, Iris reports that lazy pregen is already in progress.
+</ParamField>
+
+<ParamField path="cpm" type="integer" default="999999999">
+  **Chunks per minute** cap. Reducing this value lowers the CPU/TPS impact on a live server. Values between `100` and `500` are typical for production use.
+</ParamField>
+
+<ParamField path="silent" type="boolean" default="false">
+  Suppress per-chunk progress messages in the console and chat.
+</ParamField>
+
+```bash
+# Unlimited rate
+/iris dev lazypregen start 20000 MyWorld
+
+# Capped at 300 chunks/min, silent
+/iris dev lazypregen start 20000 MyWorld 300 true
+```
+
+---
+
+### `/iris dev lazypregen stop`
+
+Shut down the lazy pregen instance for a world and remove its `lazygen.json` state file.
+
+<ParamField path="world" type="World" required>
+  The world whose lazy pregen task should be stopped.
+</ParamField>
+
+```bash
+/iris dev lazypregen stop MyWorld
+```
+
+---
+
+### `/iris dev lazypregen pause`
+
+Toggle lazy pregen for a world between paused and running. The `lazygen.json` file is preserved so the task will continue (or restart after reboot).
+
+<ParamField path="world" type="World" required>
+  The world whose lazy pregen task should be paused or resumed.
+</ParamField>
+
+```bash
+/iris dev lazypregen pause MyWorld
+```
+
+---
+
+## Turbo Pregen (`/iris dev turbopregen`)
+
+Turbo pregen generates at maximum throughput using all available CPU threads. State is saved to `turbogen.json` in the world folder.
+
+<Warning>
+Turbo pregen consumes maximum CPU resources and **will degrade gameplay** on a live server. Only use it on a dedicated pregen instance or during a scheduled maintenance window.
+</Warning>
+
+### `/iris dev turbopregen start`
+
+Start a turbo pregen task for a world.
+
+<ParamField path="radius" type="integer" required>
+  Radius in **blocks** from the world origin to pregenerate.
+</ParamField>
+
+<ParamField path="world" type="World" required>
+  The target Iris world. If a `turbogen.json` already exists and a turbo instance is actively running, Iris reports that turbo pregen is already in progress. If the file exists but no instance is running, the old state file is removed and a fresh task starts.
+</ParamField>
+
+```bash
+/iris dev turbopregen start 30000 MyWorld
+```
+
+---
+
+### `/iris dev turbopregen stop`
+
+Stop the turbo pregen instance for a world and remove its `turbogen.json` state file.
+
+<ParamField path="world" type="World" required>
+  The world whose turbo pregen task should be stopped.
+</ParamField>
+
+```bash
+/iris dev turbopregen stop MyWorld
+```
+
+---
+
+### `/iris dev turbopregen pause`
+
+Toggle turbo pregen for a world. If no instance is running but a `turbogen.json` state file exists, this command reloads the generator and resumes from the saved position.
+
+<ParamField path="world" type="World" required>
+  The world whose turbo pregen task should be paused, resumed, or restarted from disk.
+</ParamField>
+
+```bash
+/iris dev turbopregen pause MyWorld
+```
+
+---
+
+## Chunk Updater (`/iris updater`)
+
+The Chunk Updater regenerates all existing chunks in a world using the current version of its dimension pack. Use it after updating a pack to refresh previously generated areas.
+
+<Warning>
+The Chunk Updater **overwrites existing chunks**. Player builds, placed blocks, and terrain changes in affected chunks will be permanently lost. Back up your world before starting.
+</Warning>
+
+### `/iris updater start`
+
+Begin regenerating all chunks in the specified world.
+
+<ParamField path="world" type="World" required>
+  The Iris world to update. Must be an Iris-managed world.
+</ParamField>
+
+```bash
+/iris updater start MyWorld
+```
+
+The total chunk count is reported in chat and the console as the task begins.
+
+---
+
+### `/iris updater pause`
+
+Toggle the updater task between paused and running.
+
+```bash
+/iris updater pause
+```
+
+---
+
+### `/iris updater stop`
+
+Stop the active updater task. Chunks already regenerated retain their updated state; remaining chunks are left with their original terrain.
+
+```bash
+/iris updater stop
+```
+
+---
+
+## Performance settings
+
+Tune pregen behaviour in `plugins/Iris/settings.json` under the `pregen` section, then run `/iris reload`:
+
+```json
+{
+  "pregen": {
+    "useCacheByDefault": true,
+    "useHighPriority": false,
+    "maxConcurrency": 8
+  }
+}
+```
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `useCacheByDefault` | `true` | Cache intermediate generation data to avoid recomputation. |
+| `useHighPriority` | `false` | Boost pregen thread OS priority. May impact other system processes. |
+| `maxConcurrency` | *auto* | Thread pool size. Defaults to logical CPU core count. |

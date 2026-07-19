@@ -1,0 +1,122 @@
+---
+title: "Adapt Main Configuration Reference (adapt.toml)"
+sidebarTitle: "Main Config"
+description: "Complete reference for Adapt's main configuration file (adapt.toml), covering general settings, progression, gameplay, storage, and protection plugin integrations."
+---
+
+Adapt's primary configuration file lives at `plugins/adapt/adapt/adapt.toml`. It controls the core behavior of the plugin: how players earn XP, which features are active, how data is stored, and how Adapt interacts with land-protection plugins. The file is organized into logical sections that correspond to the headings below.
+
+<Note>
+Adapt watches its configuration files for changes on disk and hot-reloads them automatically. You do not need to restart or reload the server after editing `adapt.toml` — changes take effect as soon as you save the file.
+</Note>
+
+---
+
+## General
+
+These settings control top-level plugin behavior, the GUI activation block, and language.
+
+| Setting | Default | Description |
+|---|---|---|
+| `debug` | `false` | Enable verbose debug logging to the console. Useful for diagnosing issues; turn off in production. |
+| `autoUpdateCheck` | `true` | Check for Adapt updates automatically on startup and notify operators when a new version is available. |
+| `autoUpdateLanguage` | `true` | Automatically download updated language files when a new version ships, keeping localization current. |
+| `splashScreen` | `true` | Display the Adapt splash screen in the console on startup. |
+| `xpInCreative` | `false` | Grant Adapt skill XP to players in Creative mode. Disabled by default to prevent unintended progression. |
+| `allowAdaptationsInCreative` | `false` | Allow learned adaptations to activate while a player is in Creative mode. |
+| `adaptActivatorBlock` | `BOOKSHELF` | The block type players right-click to open the Adapt GUI. Change this to any valid block material name. |
+| `adaptActivatorBlockName` | `"a Bookshelf"` | The display name used in the prompt shown to players when they right-click the activator block. |
+| `blacklistedWorlds` | `[]` | A list of world names where Adapt is fully disabled. Players in these worlds earn no XP and adaptations do not fire. |
+| `language` | `en_US` | The active language locale. Adapt ships with 19 community-contributed languages. |
+
+**Available language codes** include `en_US`, `de_DE`, `fr_FR`, `es_ES`, and more. See the [gitlocalize repository](https://gitlocalize.com/repo/8085) for the current list.
+
+---
+
+## Progression
+
+These settings control how quickly players level up and how the XP curve is shaped.
+
+| Setting | Default | Description |
+|---|---|---|
+| `experienceMaxLevel` | `1000` | The maximum level a skill can reach. Raising this extends the progression ceiling; lowering it speeds up the endgame. |
+| `xpCurve` | `ADAPT_BALANCED` | The formula used to calculate XP required per level. Options include `ADAPT_BALANCED`, `SKYRIM`, `WOW`, `linear`, and `exponential`. |
+| `playerXpPerSkillLevelUpBase` | `489` | Base XP required to gain one skill level before the level multiplier is applied. |
+| `playerXpPerSkillLevelUpLevelMultiplier` | `44` | Additional XP added per level of the current skill. Higher values make higher levels progressively more expensive. |
+| `powerPerLevel` | `0.65` | The amount of Power (used by adaptation strength calculations) gained per skill level. |
+| `loginBonus` | `true` | Award a daily XP bonus when a player logs in. Rewards consistent daily play. |
+| `welcomeMessage` | `true` | Send a welcome message to players when they join the server. |
+| `advancements` | `true` | Enable the Adapt advancement system, which grants in-game achievements as players progress through skills. |
+
+<Tip>
+If your server wants faster early progression, reduce `playerXpPerSkillLevelUpBase`. For a longer, grind-heavier server, increase both the base and multiplier values together.
+</Tip>
+
+---
+
+## Gameplay
+
+These settings govern how adaptations behave in play and how the in-game GUI functions.
+
+| Setting | Default | Description |
+|---|---|---|
+| `preventHunterSkillsWhenHungerApplied` | `true` | Prevents Hunter skill adaptations from triggering when a hunger-related debuff is already active on the player. |
+| `hardcoreResetOnPlayerDeath` | `false` | When enabled, all Adapt progression data for a player is permanently deleted upon death — hardcore mode. |
+| `hardcoreNoRefunds` | `false` | When enabled, players cannot unlearn adaptations or reclaim Knowledge Orbs once spent. |
+| `customModels` | `true` | Use Adapt's custom resource pack item models for special items like Knowledge Orbs. Disable if you have model conflicts. |
+| `actionbarNotifyXp` | `true` | Show a message in the action bar whenever a player gains skill XP. |
+| `actionbarNotifyLevel` | `true` | Show a message in the action bar when a player levels up a skill. |
+| `escClosesAllGuis` | `false` | When enabled, pressing Escape closes all open Adapt GUI windows rather than just the top layer. |
+| `guiBackButton` | `false` | Show a back-navigation button within Adapt GUIs. |
+| `unlearnAllButton` | `false` | Show an "Unlearn All" button in the adaptation GUI that lets players reset all learned adaptations at once. |
+| `learnUnlearnButtonDelayTicks` | `14` | Click delay (in server ticks) applied to Learn and Unlearn buttons to prevent accidental double-clicks. |
+
+---
+
+## Data Storage
+
+Adapt can store player data in flat files (the default), a SQL database, or synchronize across servers using Redis.
+
+| Setting | Default | Description |
+|---|---|---|
+| `useSql` | `false` | Store player data in a MySQL or MariaDB database instead of local files. Required for multi-server setups. |
+| `useRedis` | `false` | Enable Redis for real-time player data synchronization across multiple servers. |
+
+When `useSql` is `true`, configure the `[sql]` section. When `useRedis` is `true`, configure the `[redis]` section. See the [Multi-Server Setup guide](/adapt/configuration/multi-server) for full details.
+
+---
+
+## Farm Prevention — `[farmPrevention]`
+
+Adapt includes an anti-grind system designed to prevent players from farming XP by repeating the same action in the same location indefinitely. As a player performs the same action repeatedly in a small area, a pressure multiplier builds up and reduces XP gains — effectively diminishing returns on repetitive behavior.
+
+Key settings in this section include:
+
+- **Pressure multiplier** — controls how quickly repeated actions reduce XP rewards.
+- **Recovery timers** — define how long it takes for the pressure to decay back to normal after a player stops repeating an action.
+
+This system keeps XP from the same source feeling fair over time without requiring manual intervention from administrators.
+
+---
+
+## Effects — `[effects]`
+
+This section provides a global toggle for particle effects and sounds produced by Adapt adaptations. Setting the relevant options to `false` disables all visual and audio feedback from adaptation triggers server-wide. Individual adaptation particle settings can also be controlled per-adaptation in their own config files.
+
+---
+
+## Protection Support — `[protectorSupport]`
+
+Adapt integrates with several common land-protection and anti-grief plugins. Each integration can be enabled or disabled independently:
+
+| Setting | Plugin |
+|---|---|
+| `worldGuard` | WorldGuard region protection |
+| `griefDefender` | GriefDefender claims |
+| `griefPrevention` | GriefPrevention claims |
+| `factions` | Factions territory |
+| `residence` | Residence plugin |
+| `chestProtect` | ChestProtect |
+| `lockettePro` | LockettePro |
+
+When an integration is enabled, Adapt checks whether the player has permission to perform actions in a protected area before allowing adaptation effects that interact with blocks or entities in that area. Set any integration to `false` to disable that specific check.

@@ -1,0 +1,155 @@
+---
+title: "Iris Command Reference: All Available Commands"
+sidebarTitle: "Overview"
+description: "Complete reference for every Iris command, organized by category — core world management, info lookup, studio, pregen, and more."
+---
+
+Iris exposes all of its functionality through a single top-level command: `/iris` (also aliased as `/ir` and `/irs`). Subcommands are organised into logical groups — world management, information queries, pregeneration, studio development, object editing, and jigsaw structure authoring. This page provides a high-level map of every command. Follow the links in each section for detailed parameter documentation.
+
+All commands can be run in-game or from the server console unless otherwise noted. Player-only commands are marked where applicable.
+
+---
+
+## Core commands
+
+These commands handle world lifecycle: creating, loading, unloading, teleporting, and downloading packs.
+
+| Command | Description |
+|---------|-------------|
+| `/iris create <name> [type] [seed] [main]` | Create and load a new Iris world |
+| `/iris remove <world> [delete]` | Unload a world, optionally deleting it from disk |
+| `/iris loadWorld <name>` | Load a world from disk that is not currently active |
+| `/iris unloadWorld <world>` | Unload a world from memory without deleting it |
+| `/iris teleport <world> [player]` | Teleport yourself or another player to a world |
+| `/iris evacuate <world>` | Move all players out of a world before maintenance |
+| `/iris worlds` | List all Iris and Bukkit worlds |
+| `/iris download [pack] [branch] [overwrite]` | Download a dimension pack from GitHub |
+| `/iris updateWorld <world> <pack> [confirm] [fresh]` | Swap the dimension pack for a world |
+| `/iris metrics` | Show live generation performance metrics |
+| `/iris reload` | Reload `settings.json` without restarting |
+| `/iris version` | Print the installed Iris plugin version |
+| `/iris height` | Print the current world's min/max Y range |
+| `/iris debug [on]` | Toggle debug logging mode |
+
+<Warning>
+`/iris remove <world> true` and `/iris updateWorld` with `fresh=true` are **destructive** — they permanently delete world data. Always back up first and use `/iris evacuate` to clear players before running them.
+</Warning>
+
+---
+
+## Info commands (`/iris what`)
+
+These player-only commands give you instant information about your surroundings in an Iris world.
+
+| Command | Description |
+|---------|-------------|
+| `/iris what biome` | Show the Iris biome key and Minecraft derivative at your position |
+| `/iris what region` | Show the Iris region key and name for your current chunk |
+| `/iris what block` | Show the block type and properties you are looking at |
+| `/iris what hand` | Show the block type and properties of the item in your hand |
+| `/iris what markers <name>` | Highlight mantle markers of a given type near you |
+
+<Note>
+`/iris what biome` and `/iris what region` only work inside an Iris-generated world. In a non-Iris world you'll receive a fallback Bukkit biome name instead.
+</Note>
+
+---
+
+## Find commands (`/iris find`)
+
+Navigate directly to biomes, regions, and structures without wandering.
+
+| Command | Description |
+|---------|-------------|
+| `/iris find biome <biome> [teleport]` | Locate a biome; optionally teleport there |
+| `/iris find region <region> [teleport]` | Locate a region; optionally teleport there |
+| `/iris find structure <structure> [teleport]` | Locate a jigsaw structure; optionally teleport there |
+| `/iris find object <object> [teleport]` | Locate an object placement; optionally teleport there |
+| `/iris find poi <type> [teleport]` | Locate a point of interest; optionally teleport there |
+
+For full parameter details see the [Find Commands](/iris/commands/find) reference page.
+
+---
+
+## Pregeneration commands (`/iris pregen`, `/iris dev`)
+
+| Command | Description |
+|---------|-------------|
+| `/iris pregen start <radius> <world> [center] [gui]` | Start standard pregeneration |
+| `/iris pregen pause` | Pause or resume the active pregen task |
+| `/iris pregen stop` | Stop the active pregen task |
+| `/iris dev lazypregen start <radius> <world> [cpm] [silent]` | Start rate-limited background pregen |
+| `/iris dev lazypregen stop <world>` | Stop lazy pregen for a world |
+| `/iris dev lazypregen pause <world>` | Pause/resume lazy pregen |
+| `/iris dev turbopregen start <radius> <world>` | Start maximum-speed pregen |
+| `/iris dev turbopregen stop <world>` | Stop turbo pregen |
+| `/iris dev turbopregen pause <world>` | Pause/resume turbo pregen |
+| `/iris updater start <world>` | Start the chunk updater |
+| `/iris updater pause` | Pause/resume the chunk updater |
+| `/iris updater stop` | Stop the chunk updater |
+
+For full parameter details see the [Pregen Commands](/iris/commands/pregen) reference page.
+
+---
+
+## Studio commands (`/iris studio`)
+
+Studio commands are used during dimension pack development. Many require an active studio world.
+
+| Command | Description |
+|---------|-------------|
+| `/iris studio open [dimension] [seed]` | Open a studio world for a dimension pack |
+| `/iris studio close` | Close the active studio world |
+| `/iris studio create <name> [template]` | Scaffold a new dimension pack |
+| `/iris studio hotload` | Reload pack JSON files without reopening the studio |
+| `/iris studio vscode <dimension>` | Open a VSCode workspace for a pack |
+| `/iris studio update <dimension>` | Regenerate the code workspace metadata |
+| `/iris studio pkg <dimension> [obfuscate] [minify]` | Package a pack for distribution |
+| `/iris studio profile <dimension>` | Benchmark noise generation performance |
+| `/iris studio regen [radius]` | Regenerate chunks around you |
+| `/iris studio map [world]` | Open the Vision map GUI |
+| `/iris studio noise` | Open the Noise Explorer GUI |
+| `/iris studio explore <generator> [seed]` | Preview a noise generator |
+| `/iris studio loot [fast] [add]` | Preview loot in nearby containers |
+| `/iris studio regions [radius]` | Show region distribution around you |
+| `/iris studio distances <radius>` | Show structure spacing statistics |
+| `/iris studio objects` | Show objects placed in nearby chunks |
+| `/iris studio spawn <entity> <location>` | Spawn an Iris-defined entity |
+| `/iris studio convert` | Convert schematic files to Iris objects |
+| `/iris studio execute <script>` | Run a Kotlin script against the active engine |
+
+---
+
+## Object commands (`/iris object`)
+
+Tools for capturing, saving, and placing Iris objects (prefab structures).
+
+| Command | Description |
+|---------|-------------|
+| `/iris object wand` | Receive the selection wand item |
+| `/iris object dust` | Receive the object reveal dust |
+| `/iris object paste <object> [edit] [rotate] [scale]` | Paste an object at your position |
+| `/iris object save <dimension> <name> [overwrite] [legacy]` | Save the current selection as an object |
+| `/iris object analyze <object>` | Show block composition statistics |
+| `/iris object shrink <object>` | Trim an object to its minimum bounding box |
+| `/iris object undo [amount]` | Undo recent object paste(s) |
+| `/iris object position1` | Set corner 1 of the wand selection |
+| `/iris object position2` | Set corner 2 of the wand selection |
+| `/iris object we` | Import the current WorldEdit selection |
+| `/iris object convert` | Batch-convert `.schem` files to Iris objects |
+
+---
+
+## Jigsaw commands (`/iris jigsaw`)
+
+Build and edit jigsaw structures in-world.
+
+| Command | Description |
+|---------|-------------|
+| `/iris jigsaw create <piece> <project> <object>` | Create a new jigsaw piece |
+| `/iris jigsaw edit <piece>` | Enter edit mode for a jigsaw piece |
+| `/iris jigsaw place <structure>` | Place a jigsaw structure at your position |
+| `/iris jigsaw save` | Save pending jigsaw piece changes |
+| `/iris jigsaw exit` | Exit the jigsaw editor |
+
+For full parameter details see the [Studio Commands](/iris/commands/studio) reference page.

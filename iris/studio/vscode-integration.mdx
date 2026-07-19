@@ -1,0 +1,87 @@
+---
+title: "VSCode Integration for Iris Pack Development"
+sidebarTitle: "VSCode Integration"
+description: "Set up VSCode with full JSON Schema autocomplete, type checking, and field descriptions for all Iris pack properties."
+---
+
+Iris can generate a Visual Studio Code workspace file that wires up complete JSON Schema validation for every file in your dimension pack. With this in place, VSCode gives you IntelliSense autocomplete, inline field descriptions, type checking, and valid-value hints for all 200+ configurable properties — without leaving your editor. This is the recommended way to edit pack JSON files.
+
+## Generating the workspace file
+
+Run the following command while a studio session is open, or while the dimension pack is installed on the server:
+
+```
+/iris studio vscode <dimension>
+```
+
+Iris generates a `.code-workspace` file inside the dimension pack's root folder (e.g. `plugins/Iris/packs/overworld/overworld.code-workspace`). The file contains:
+
+- JSON Schema references for every pack file type (`dimensions`, `biomes`, `regions`, `generators`, `objects`, `jigsaw-pieces`, `jigsaw-pools`, `jigsaw-structures`, and more)
+- Field-level descriptions sourced directly from Iris's `@Desc` annotations in the source code
+- Enumerated valid values for fields that accept a restricted set of options
+
+<Tip>
+If `openVSCode` is `true` in `settings.json`, Iris automatically calls `/iris studio vscode` (and attempts to open VSCode) whenever you run `/iris studio create`. You only need to run the command manually when working with an existing pack for the first time.
+</Tip>
+
+## Opening the workspace in VSCode
+
+1. In VSCode, go to **File → Open Workspace from File…**
+2. Navigate to your pack folder and select the `.code-workspace` file.
+3. VSCode reopens using the workspace, and JSON Schema associations are immediately active.
+
+You can also open it from a terminal:
+
+```bash
+code plugins/Iris/packs/overworld/overworld.code-workspace
+```
+
+Once open, start editing any JSON file inside the pack folder. VSCode will offer autocomplete suggestions as you type field names, highlight invalid values in red, and show description tooltips on hover.
+
+## What you get
+
+| Feature | Details |
+|---------|---------|
+| **Field autocomplete** | Press `Ctrl+Space` inside any JSON object to see every valid field name |
+| **Inline descriptions** | Hover over any field to read its `@Desc` documentation pulled from the Iris source |
+| **Type checking** | Mismatched types (e.g. a string where a number is expected) are underlined immediately |
+| **Enum hints** | Fields that accept a fixed list of values show a dropdown of valid options |
+| **Nested schema** | Schemas cascade into nested objects and arrays, so sub-configurations are also validated |
+
+## Keeping the schema up to date
+
+When you upgrade the Iris plugin, new fields may be added and existing descriptions may change. Regenerate the workspace schema with:
+
+```
+/iris studio update <dimension>
+```
+
+This rewrites the `.code-workspace` schema section in place. If the file is corrupted or missing, the command reports an error — in that case, delete the `.code-workspace` file and regenerate it with `/iris studio vscode <dimension>`.
+
+## Combining with hot-reload
+
+The fastest editing workflow combines VSCode schema validation with Iris hot-reload:
+
+1. Open the pack workspace in VSCode.
+2. Open a studio session in-game: `/iris studio open <dimension>`.
+3. Edit a JSON file in VSCode — schema validation prevents typos before you even save.
+4. Save the file, then run `/iris studio hotload` in-game.
+5. Run `/iris studio regen [radius]` to see regenerated terrain immediately.
+
+<Note>
+You do not need to restart the server or re-open the studio session. Hot-reload picks up any file that changed on disk since the last reload, so VSCode's autosave pairs seamlessly with it.
+</Note>
+
+## Settings
+
+The VSCode integration behaviour can be adjusted in `plugins/Iris/settings.json`:
+
+```json
+{
+  "studio": {
+    "openVSCode": true
+  }
+}
+```
+
+Setting `openVSCode` to `false` disables the automatic VSCode launch when creating a new pack, but you can still generate the workspace file manually with `/iris studio vscode`.

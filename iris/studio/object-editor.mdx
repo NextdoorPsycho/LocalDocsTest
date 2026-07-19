@@ -1,0 +1,154 @@
+---
+title: "Iris Object Editor: Creating and Placing Structures"
+sidebarTitle: "Object Editor"
+description: "Create, save, paste, and analyze .iob Iris Object Binary files using the in-game wand, dust item, and object commands."
+---
+
+Iris objects are 3D structures stored in the `.iob` (Iris Object Binary) format and placed in worlds automatically during generation. Trees, ruins, buildings, rock formations, and any other structure you build in-game can be captured as an `.iob` file and referenced in your dimension pack's biome or region JSON. The Object Editor gives you an in-game toolkit — a selection wand, a dust item, and a suite of `/iris object` commands — to capture, save, paste, and analyze these structures.
+
+## The selection wand
+
+The wand lets you mark a rectangular region in the world that Iris will capture as an object.
+
+```
+/iris object wand
+```
+
+Iris places the wand item in your inventory. **Left-click** a block to set the first corner; **right-click** a block to set the second corner. The wand item's name updates to show the coordinates of both corners and the current selection volume.
+
+### Setting corners manually
+
+If you prefer to type exact coordinates, you can set each corner with a command:
+
+```
+/iris object position1
+/iris object position2
+```
+
+Both commands accept an optional `here` parameter (`true` by default) — set it to `false` to use the block you are looking at instead of your feet position.
+
+### Adjusting the selection
+
+| Command | Description |
+|---------|-------------|
+| `/iris object contract [amount]` | Shrink the selection by `amount` blocks in the direction you are facing |
+| `/iris object shift [amount]` | Move the entire selection by `amount` blocks in the direction you are facing |
+| `/iris object x&y` | Auto-expand the selection both upward and downward until only air remains outside the bounds, then contract horizontally to fit |
+| `/iris object x+y` | Auto-expand the selection upward only, then contract horizontally |
+
+`x&y` and `x+y` are shortcuts for quickly capturing a build whose exact height you do not know.
+
+## The dust item
+
+Dust helps you find existing Iris objects that have already been placed in the world around you:
+
+```
+/iris object dust
+```
+
+Iris adds a dust item to your inventory. When active, it reveals the bounding boxes and identifiers of any placed `.iob` objects nearby, letting you locate and re-edit them without searching through the pack files manually.
+
+## Saving an object
+
+Once you have a selection you are happy with, save it as a `.iob` file into your pack:
+
+```
+/iris object save <dimension> <name> [overwrite] [legacy]
+```
+
+| Parameter | Required | Default | Description |
+|-----------|----------|---------|-------------|
+| `dimension` | Yes | — | The pack to save the object into |
+| `name` | Yes | — | File path within the `objects/` folder; use `/` for subfolders (e.g. `ruins/tower`) |
+| `overwrite` | No | `false` | Set to `true` to replace an existing file with the same name |
+| `legacy` | No | `true` | Use legacy TileState serialisation for tile entities (chests, signs, etc.) |
+
+The file is written to `plugins/Iris/packs/<dimension>/objects/<name>.iob`. You can then reference this object in a biome JSON using the `objects` array.
+
+<Warning>
+If you save without setting `overwrite=true` and a file already exists, the command refuses to overwrite it. This prevents accidental data loss when iterating on a structure.
+</Warning>
+
+## Pasting an object
+
+To place a saved object at your cursor position for testing or editing:
+
+```
+/iris object paste <object> [edit] [rotate] [scale]
+```
+
+| Parameter | Default | Description |
+|-----------|---------|-------------|
+| `object` | — | The object identifier (e.g. `ruins/tower`) |
+| `edit` | `false` | If `true`, updates your wand selection to match the pasted object's bounds |
+| `rotate` | `0` | Degrees of Y-axis rotation to apply (multiples of 90) |
+| `scale` | `1.0` | Scale factor; capped automatically based on object block count |
+
+### Undoing pastes
+
+If a paste lands in the wrong place, undo it:
+
+```
+/iris object undo [amount]
+```
+
+Each paste operation is tracked individually. Pass an `amount` to undo multiple consecutive pastes at once.
+
+## Analysing an object
+
+Check the block composition of any saved object:
+
+```
+/iris object analyze <object>
+```
+
+Iris prints the object's dimensions, total block count, and the top-10 most-used block types (with their counts and block states). This is useful for checking whether a structure has accidentally captured unwanted blocks or for estimating its visual impact on a biome's palette.
+
+### Shrinking an object
+
+If your selection captured excess air around the structure, shrink the bounding box to the minimum size needed:
+
+```
+/iris object shrink <object>
+```
+
+Iris removes air padding from all six faces and saves the compacted `.iob` file in place, reporting the old and new dimensions.
+
+## Importing from WorldEdit
+
+If you have WorldEdit installed and already have a selection, you can transfer it directly into the Iris wand:
+
+```
+/iris object we
+```
+
+Iris reads your current WorldEdit selection and creates a matching Iris wand selection. From there, use `/iris object save` as normal. No need to redo corner selection.
+
+### Converting schematic files
+
+To batch-convert WorldEdit `.schem` files to `.iob`:
+
+1. Drop your `.schem` files into the `plugins/Iris/convert/` folder.
+2. Run `/iris object convert`.
+
+Iris converts every `.schem` file it finds into `.iob` format and reports the results. The output files are placed in the same `convert/` folder.
+
+## Quick reference
+
+| Command | Description |
+|---------|-------------|
+| `/iris object wand` | Get the selection wand |
+| `/iris object position1` | Set corner 1 to your position (or look target) |
+| `/iris object position2` | Set corner 2 to your position (or look target) |
+| `/iris object contract [amount]` | Contract selection in facing direction |
+| `/iris object shift [amount]` | Shift selection in facing direction |
+| `/iris object x&y` | Auto-expand vertically in both directions |
+| `/iris object x+y` | Auto-expand vertically upward only |
+| `/iris object dust` | Get the dust item (reveals nearby objects) |
+| `/iris object save <dim> <name> [overwrite] [legacy]` | Save selection as `.iob` |
+| `/iris object paste <object> [edit] [rotate] [scale]` | Paste a saved object at cursor |
+| `/iris object undo [amount]` | Undo paste operations |
+| `/iris object analyze <object>` | Show block composition of an object |
+| `/iris object shrink <object>` | Minimise the object's bounding box |
+| `/iris object we` | Import current WorldEdit selection into Iris wand |
+| `/iris object convert` | Convert `.schem` files in `convert/` to `.iob` |

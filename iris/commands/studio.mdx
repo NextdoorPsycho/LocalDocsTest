@@ -1,0 +1,335 @@
+---
+title: "Iris Studio and Development Commands Reference"
+sidebarTitle: "Studio Commands"
+description: "Full reference for /iris studio, /iris object, and /iris jigsaw — all commands used to author and test Iris dimension packs."
+---
+
+Iris Studio is the in-game development environment for authoring dimension packs. It lets you open live preview worlds, edit JSON files with instant hot-reload, place and capture objects, test jigsaw structures, visualise noise, and benchmark performance — all without leaving Minecraft. This page documents every command available to pack authors.
+
+Most studio commands require an active studio world (opened with `/iris studio open`). Object and jigsaw commands additionally require the player to be in-game.
+
+---
+
+## Studio commands (`/iris studio`)
+
+### World and project management
+
+| Command | Description |
+|---------|-------------|
+| `/iris studio open [dimension] [seed]` | Open a studio preview world for a dimension pack |
+| `/iris studio close` | Close the active studio world |
+| `/iris studio create <name> [template]` | Scaffold a new dimension pack |
+| `/iris studio hotload` | Reload all pack JSON files live without reopening |
+| `/iris studio vscode <dimension>` | Open a VSCode workspace for a pack |
+| `/iris studio update <dimension>` | Regenerate code workspace metadata |
+| `/iris studio pkg <dimension> [obfuscate] [minify]` | Package a pack for distribution |
+
+#### `/iris studio open`
+
+Opens a temporary studio world running the specified dimension pack. This is your main development sandbox.
+
+<ParamField path="dimension" type="IrisDimension" default="default">
+  The dimension pack to open. Defaults to the currently active studio pack.
+</ParamField>
+
+<ParamField path="seed" type="long" default="1337">
+  Seed to use for the studio world. Change this to preview different terrain variations.
+</ParamField>
+
+```bash
+/iris studio open overworld 42
+```
+
+#### `/iris studio create`
+
+Scaffolds a new dimension pack at `plugins/Iris/packs/<name>/`.
+
+<ParamField path="name" type="string" required>
+  The load key (folder name) for the new pack.
+</ParamField>
+
+<ParamField path="template" type="IrisDimension">
+  An existing installed pack to copy as a starting template. If omitted, a minimal blank pack structure is created.
+</ParamField>
+
+```bash
+/iris studio create myrealm
+/iris studio create myrealm overworld
+```
+
+#### `/iris studio pkg`
+
+Packages a finished pack into a distributable bundle.
+
+<ParamField path="dimension" type="IrisDimension" required>
+  The pack to package.
+</ParamField>
+
+<ParamField path="obfuscate" type="boolean" default="false">
+  Obfuscate internal identifiers to protect intellectual property.
+</ParamField>
+
+<ParamField path="minify" type="boolean" default="false">
+  Strip whitespace from JSON files to reduce bundle size.
+</ParamField>
+
+---
+
+### Visualisation and debugging
+
+| Command | Description |
+|---------|-------------|
+| `/iris studio regen [radius]` | Regenerate chunks in a radius around you |
+| `/iris studio map [world]` | Open the Vision map GUI |
+| `/iris studio noise` | Open the Noise Explorer GUI |
+| `/iris studio explore <generator> [seed]` | Preview a single noise generator |
+| `/iris studio loot [fast] [add]` | Preview loot in nearby containers |
+| `/iris studio regions [radius]` | Show region distribution around you |
+| `/iris studio distances <radius>` | Show structure spacing statistics |
+| `/iris studio objects` | List objects placed in nearby chunks |
+| `/iris studio profile <dimension>` | Benchmark noise generation performance |
+
+#### `/iris studio regen`
+
+Regenerates chunks in a radius around your current position. The mantle data for the affected chunks is cleared first, then all chunks are regenerated fresh using the active pack.
+
+<ParamField path="radius" type="integer" default="5">
+  Chunk radius to regenerate (not block radius).
+</ParamField>
+
+```bash
+/iris studio regen
+/iris studio regen 10
+```
+
+#### `/iris studio map`
+
+Opens the **Vision** GUI — a top-down map of the world showing biome colours, region boundaries, and height data. Requires server-side GUI support.
+
+<ParamField path="world" type="World">
+  The world to map. Defaults to the currently active studio world.
+</ParamField>
+
+#### `/iris studio noise`
+
+Opens the **Noise Explorer** GUI, which visualises raw noise generators in real time. Useful for tuning `generators/` and `expressions/` JSON files.
+
+#### `/iris studio explore`
+
+Preview a single named noise generator in the Noise Explorer.
+
+<ParamField path="generator" type="string" required>
+  The generator load key from the active pack's `generators/` folder.
+</ParamField>
+
+<ParamField path="seed" type="long" default="1337">
+  Seed to use for the preview.
+</ParamField>
+
+#### `/iris studio loot`
+
+Preview the loot that would be generated in containers near your position.
+
+<ParamField path="fast" type="boolean" default="false">
+  Use fast (approximate) loot preview mode.
+</ParamField>
+
+<ParamField path="add" type="boolean" default="false">
+  Add items to containers rather than just previewing.
+</ParamField>
+
+#### `/iris studio profile`
+
+Runs a noise benchmarking pass for the pack and reports generation performance per-generator.
+
+<ParamField path="dimension" type="IrisDimension" required>
+  The pack to benchmark.
+</ParamField>
+
+---
+
+### Entity and script tools
+
+| Command | Description |
+|---------|-------------|
+| `/iris studio spawn <entity> <location>` | Spawn an Iris-defined custom entity |
+| `/iris studio convert` | Convert schematic files to Iris objects |
+| `/iris studio execute <script>` | Run a Kotlin script against the active engine |
+
+#### `/iris studio spawn`
+
+Spawns a custom entity defined in the active pack's `entities/` folder.
+
+<ParamField path="entity" type="string" required>
+  The Iris entity load key.
+</ParamField>
+
+<ParamField path="location" type="Location" required>
+  The world coordinates at which to spawn the entity.
+</ParamField>
+
+#### `/iris studio execute`
+
+Runs a Kotlin script file from the pack's `scripts/` folder against the live engine. Used for advanced procedural generation testing.
+
+<ParamField path="script" type="string" required>
+  The script load key (file name without extension).
+</ParamField>
+
+---
+
+## Object commands (`/iris object`)
+
+Object commands let you capture in-world builds as Iris objects (`.iob` files) and paste them back for testing.
+
+### Selection tools
+
+| Command | Description |
+|---------|-------------|
+| `/iris object wand` | Give yourself the selection wand |
+| `/iris object dust` | Give yourself reveal dust (highlights nearby objects) |
+| `/iris object position1` | Set corner 1 of the selection |
+| `/iris object position2` | Set corner 2 of the selection |
+| `/iris object we` | Import the current WorldEdit selection as an Iris selection |
+
+Use the wand to right-click two opposite corners of a build. You can also run `/iris object position1` and `/iris object position2` while looking at the target blocks instead of wielding the wand.
+
+---
+
+### Saving and pasting
+
+| Command | Description |
+|---------|-------------|
+| `/iris object save <dimension> <name> [overwrite] [legacy]` | Save selection as an object |
+| `/iris object paste <object> [edit] [rotate] [scale]` | Paste an object at your position |
+| `/iris object undo [amount]` | Undo paste(s) |
+
+#### `/iris object save`
+
+Saves the current wand selection as an Iris object file.
+
+<ParamField path="dimension" type="IrisDimension" required>
+  The pack to save the object into (`plugins/Iris/packs/<dimension>/objects/`).
+</ParamField>
+
+<ParamField path="name" type="string" required>
+  The object name / load key (becomes the filename).
+</ParamField>
+
+<ParamField path="overwrite" type="boolean" default="false">
+  Overwrite an existing object with the same name.
+</ParamField>
+
+<ParamField path="legacy" type="boolean" default="false">
+  Save in legacy format for compatibility with older Iris versions.
+</ParamField>
+
+#### `/iris object paste`
+
+Paste a saved object at your current position.
+
+<ParamField path="object" type="string" required>
+  The object load key. Tab-completion lists all objects in the active pack.
+</ParamField>
+
+<ParamField path="edit" type="boolean" default="false">
+  Paste in edit mode (blocks are placed but can be further adjusted before finalising).
+</ParamField>
+
+<ParamField path="rotate" type="integer" default="0">
+  Rotation in 90° increments (0, 1, 2, or 3).
+</ParamField>
+
+<ParamField path="scale" type="double" default="1.0">
+  Scale factor for the paste.
+</ParamField>
+
+#### `/iris object undo`
+
+<ParamField path="amount" type="integer" default="1">
+  Number of recent pastes to undo.
+</ParamField>
+
+---
+
+### Analysis tools
+
+| Command | Description |
+|---------|-------------|
+| `/iris object analyze <object>` | Print block composition of an object |
+| `/iris object shrink <object>` | Trim object to minimum bounding box |
+| `/iris object convert` | Batch-convert `.schem` files to Iris objects |
+
+#### `/iris object analyze`
+
+Prints a sorted breakdown of every block type in an object, including variant block states, making it easy to identify unintended blocks before placing the object in production.
+
+<ParamField path="object" type="string" required>
+  The object load key to analyse.
+</ParamField>
+
+#### `/iris object shrink`
+
+Removes empty air padding around an object and rewrites the file with the minimum possible bounding box. This can meaningfully reduce file size for objects with large air borders.
+
+<ParamField path="object" type="string" required>
+  The object load key to shrink.
+</ParamField>
+
+---
+
+## Jigsaw commands (`/iris jigsaw`)
+
+Jigsaw commands let you build and configure jigsaw structures directly in-world. Jigsaw structures are modular, randomly assembled builds defined by pools of connectable pieces.
+
+| Command | Description |
+|---------|-------------|
+| `/iris jigsaw create <piece> <project> <object>` | Create a new jigsaw piece |
+| `/iris jigsaw edit <piece>` | Enter edit mode for an existing piece |
+| `/iris jigsaw place <structure>` | Place a complete jigsaw structure |
+| `/iris jigsaw save` | Save changes to the current piece |
+| `/iris jigsaw exit` | Exit the jigsaw editor |
+
+### `/iris jigsaw create`
+
+Creates a new jigsaw piece definition and associates it with an existing Iris object.
+
+<ParamField path="piece" type="string" required>
+  The load key for the new jigsaw piece (becomes the filename in `jigsaw-pieces/`).
+</ParamField>
+
+<ParamField path="project" type="string" required>
+  The dimension pack the piece belongs to.
+</ParamField>
+
+<ParamField path="object" type="string" required>
+  The Iris object to use as the physical form of this piece.
+</ParamField>
+
+### `/iris jigsaw edit`
+
+Opens the jigsaw editor for an existing piece. While in edit mode you can add, move, and configure connectors, then save with `/iris jigsaw save`.
+
+<ParamField path="piece" type="string" required>
+  The jigsaw piece load key to edit.
+</ParamField>
+
+### `/iris jigsaw place`
+
+Places a complete, fully assembled jigsaw structure at your current position. Useful for previewing how a structure assembles in different contexts.
+
+<ParamField path="structure" type="IrisJigsawStructure" required>
+  The jigsaw structure load key.
+</ParamField>
+
+### `/iris jigsaw save`
+
+Writes all pending changes from the current jigsaw edit session to disk. Always save before using `/iris jigsaw exit`.
+
+### `/iris jigsaw exit`
+
+Exits the jigsaw editor and cleans up the temporary edit world. Unsaved changes are discarded.
+
+<Warning>
+Always run `/iris jigsaw save` before `/iris jigsaw exit`. Exiting without saving will permanently discard any connector changes you made in the current session.
+</Warning>

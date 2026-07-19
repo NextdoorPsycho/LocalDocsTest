@@ -1,0 +1,99 @@
+---
+title: "Iris PlaceholderAPI Placeholders Reference"
+sidebarTitle: "Placeholders"
+description: "Reference for all %iris_*% PlaceholderAPI placeholders — biome names, terrain height, world seed, generation speed, and more."
+---
+
+Iris integrates with [PlaceholderAPI](https://github.com/PlaceholderAPI/PlaceholderAPI) to expose live world-generation data as text variables you can use in any compatible plugin — scoreboards, chat formatters, holograms, action bars, and beyond. All placeholders use the `iris` identifier and are evaluated against the player's current location and world at the moment they are requested.
+
+## Requirements
+
+You must have PlaceholderAPI installed and enabled on your server for any `%iris_*%` placeholder to work. Iris registers its expansion automatically on startup — you do not need to run `/papi ecloud download Iris` or any separate download command.
+
+<Note>
+  All Iris placeholders return an **empty string** when the player is in a world
+  that is not managed by Iris. They never return `null` or throw an error, so
+  they are safe to use on servers that mix Iris and vanilla worlds.
+</Note>
+
+## Biome Placeholders
+
+These placeholders describe the Iris biome at the player's current location. The biome is sampled slightly above the player's head (Y + 2) to favour the surface biome even when the player is standing on the ground.
+
+| Placeholder | Returns | Description |
+|---|---|---|
+| `%iris_biome_name%` | String | Display name of the Iris biome as defined in its JSON `name` field. |
+| `%iris_biome_id%` | String | Internal load key of the biome — the filename without the `.json` extension, used to reference it elsewhere in a dimension pack. |
+| `%iris_biome_file%` | String | Filesystem path to the biome's JSON definition file within the active dimension pack. |
+
+## Region Placeholders
+
+Regions are the large-scale zones that group biomes together. These placeholders report the region the player is standing in.
+
+| Placeholder | Returns | Description |
+|---|---|---|
+| `%iris_region_name%` | String | Display name of the Iris region as defined in its JSON `name` field. |
+| `%iris_region_id%` | String | Internal load key of the region. |
+| `%iris_region_file%` | String | Filesystem path to the region's JSON definition file within the active dimension pack. |
+
+## Terrain Placeholders
+
+These placeholders expose numeric data about the terrain at the player's X/Z position.
+
+| Placeholder | Returns | Description |
+|---|---|---|
+| `%iris_terrain_slope%` | Double | Slope of the terrain at the player's X/Z, derived from Iris's slope noise stream. Higher values indicate steeper terrain. |
+| `%iris_terrain_height%` | Integer | Surface block height at the player's X/Z position, equivalent to the Y coordinate of the topmost solid block. |
+
+## World Placeholders
+
+These placeholders describe global properties of the Iris world itself rather than the player's specific location.
+
+| Placeholder | Returns | Description |
+|---|---|---|
+| `%iris_world_mode%` | String | `"Studio"` when the world is running in development (hot-reload) mode, or `"Production"` for a normal server world. |
+| `%iris_world_seed%` | Long | The seed value Iris is using for this world's generation. |
+| `%iris_world_speed%` | Double | Current generation throughput in chunks per second, formatted as `N.N/s`. Useful for live performance dashboards. |
+
+<Note>
+  `%iris_world_speed%` reflects a rolling average maintained by the engine. It
+  reads as `0.0/s` when no chunks are actively being generated. Don't use it as
+  a one-shot measurement — poll it over a short window for meaningful results.
+</Note>
+
+## Example: Scoreboard Integration
+
+The example below shows how to wire Iris placeholders into a scoreboard plugin such as [AnimatedScoreboard](https://www.spigotmc.org/resources/animatedscoreboard.20848/) or similar:
+
+```yaml
+lines:
+  - "&7Biome: &f%iris_biome_name%"
+  - "&7Region: &f%iris_region_name%"
+  - "&7Height: &f%iris_terrain_height%"
+  - "&7Slope: &f%iris_terrain_slope%"
+  - "&7Seed: &f%iris_world_seed%"
+  - "&7Mode: &f%iris_world_mode%"
+  - "&7Gen speed: &f%iris_world_speed%"
+```
+
+You can mix `%iris_*%` placeholders freely with placeholders from other expansions in the same line or configuration value — PlaceholderAPI handles the substitution order.
+
+## Example: Chat Formatter
+
+In a chat format string you might surface just the biome name so players can see where a message was sent from:
+
+```yaml
+format: "&8[&f%iris_biome_name%&8] &7%player_name%&f: %message%"
+```
+
+## Troubleshooting
+
+**Placeholders appear as raw text (e.g. `%iris_biome_name%` is not replaced)**
+- Confirm PlaceholderAPI is installed and the `/papi list` command shows `iris` in the active expansions.
+- Make sure the plugin displaying the placeholder is actually using PlaceholderAPI's `PlaceholderAPI.setPlaceholders(player, text)` API.
+
+**Placeholders return an empty string**
+- The player is in a world that Iris does not manage. Use `%iris_world_mode%` as a quick test — if it returns empty, Iris is not the generator for that world.
+
+**`%iris_world_speed%` always shows `0.0/s`**
+- Generation speed is only non-zero while chunks are actively being generated. It will read zero in a fully pre-generated or idle world.

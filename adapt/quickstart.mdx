@@ -1,0 +1,149 @@
+---
+title: "Get Started with Adapt: Skills for Admins and Players"
+sidebarTitle: "Quickstart"
+description: "A quick-start guide for server admins configuring Adapt and for players jumping into the skill and Adaptation system for the first time."
+---
+
+Whether you're a server admin spinning up Adapt for the first time or a player who just joined a server running it, this guide gets you up and running quickly. Adapt auto-generates all of its configuration on first launch and works out of the box with no required setup — but there's plenty to customize once you're ready.
+
+<Tabs>
+  <Tab title="Server Admins">
+    <Steps>
+      <Step title="Install Adapt">
+        Follow the [Installation guide](/adapt/installation) to drop the jar into your `plugins/` folder and start your server. Adapt generates all configuration files automatically on first boot.
+
+        After startup, your config tree looks like this:
+
+        ```
+        plugins/adapt/adapt/
+        ├── adapt.toml          ← main plugin config
+        ├── skills/             ← per-skill configs
+        └── adaptations/        ← per-adaptation configs
+        ```
+      </Step>
+
+      <Step title="Review the main config">
+        Open `plugins/adapt/adapt/adapt.toml`. The most commonly changed settings are:
+
+        | Setting | Default | What it does |
+        |---|---|---|
+        | `adaptActivatorBlock` | `BOOKSHELF` | Block players right-click to open the GUI |
+        | `adaptActivatorBlockName` | `a Bookshelf` | Display name shown in messages |
+        | `blacklistedWorlds` | *(example values)* | Worlds where Adapt is fully disabled |
+        | `experienceMaxLevel` | `1000` | Cap on the maximum skill level |
+        | `xpInCreative` | `false` | Whether Creative mode players earn XP |
+        | `loginBonus` | `true` | Daily login XP reward |
+        | `welcomeMessage` | `true` | Message shown to players on join |
+
+        <Tip>
+          Every `.toml` file in the `plugins/adapt/adapt/` directory tree **hot-reloads automatically** when you save it. You never need to restart to apply changes.
+        </Tip>
+      </Step>
+
+      <Step title="Set blacklisted worlds">
+        If you have worlds where Adapt shouldn't run (lobby, minigame arenas, etc.), add their folder names to `blacklistedWorlds` in `adapt.toml`:
+
+        ```toml
+        blacklistedWorlds = ["lobby", "minigames", "plots"]
+        ```
+
+        Players in those worlds earn no XP and their Adaptations are inactive.
+      </Step>
+
+      <Step title="Configure Farm Prevention">
+        Adapt ships with a built-in anti-grind system. Find the `[farmPrevention]` block in `adapt.toml` to tune it:
+
+        ```toml
+        [farmPrevention]
+        enabled = true
+        skillRecoveryMillis = 180000    # 3 minutes
+        activityRecoveryMillis = 300000 # 5 minutes
+        ```
+
+        You can disable Farm Prevention entirely by setting `enabled = false`, though this is not recommended for survival servers.
+      </Step>
+
+      <Step title="Give players XP and Knowledge">
+        You can manually grant players XP or Knowledge from the console or in-game using these commands:
+
+        | Command | What it does |
+        |---|---|
+        | `/adapt experience <skill> [amount] [player]` | Give a player an Experience Orb item for a specific skill |
+        | `/adapt knowledge <skill> [amount] [player]` | Give a player a Knowledge Orb item for a specific skill |
+        | `/adapt boost <seconds> <multiplier> [player]` | Apply a temporary XP multiplier to one player |
+        | `/adapt global-boost <seconds> <multiplier>` | Apply a temporary XP multiplier to all online players |
+
+        <Note>
+          These commands give **item** orbs that players use from their inventory — they are not instant grants. Players receive the orb and use it to gain XP or Knowledge.
+        </Note>
+      </Step>
+
+      <Step title="Control access with permissions">
+        You can prevent players from accessing specific skills or Adaptations using Bukkit permission nodes:
+
+        - `adapt.blacklist.<skillname>` — hides the named skill from the player's GUI entirely
+        - `adapt.boost` — allows a player to use `/adapt boost`
+        - `adapt.boost.global` — allows a player to use `/adapt global-boost`
+        - `adapt.gui` — allows a player to open the Adapt GUI
+        - `adapt.configurator` — allows a player to use the in-game config editor
+
+        Replace `<skillname>` with the lowercase skill name, e.g., `adapt.blacklist.rift`.
+      </Step>
+    </Steps>
+  </Tab>
+
+  <Tab title="Players">
+    <Steps>
+      <Step title="Open the Skills GUI">
+        Find any **Bookshelf** in the world and **right-click its face** to open the Adapt Skills GUI. Your server admin may have changed the activator block — check with them if right-clicking a Bookshelf does nothing.
+
+        <Tip>
+          You can also open the GUI with `/adapt gui` if you have permission.
+        </Tip>
+      </Step>
+
+      <Step title="Browse your skills">
+        The main GUI shows all 22 skill categories. Each one displays your current level and a progress bar toward the next level. Click any skill to see the Adaptations available within it, along with what level and Knowledge cost each one requires.
+      </Step>
+
+      <Step title="Earn XP by playing normally">
+        You don't need to do anything special to earn XP — just play. Each skill tracks the actions most relevant to it:
+
+        | Action | Skill that earns XP |
+        |---|---|
+        | Mining stone and ores | Pickaxe |
+        | Digging dirt, sand, gravel | Excavation |
+        | Harvesting crops | Herbalism |
+        | Chopping trees | Axes |
+        | Fighting mobs with a sword | Swords or Hunter |
+        | Shooting a bow | Ranged |
+        | Crafting items | Crafting |
+        | Brewing potions | Brewing |
+        | Exploring new biomes | Discovery |
+        | Swimming underwater | Seaborne |
+
+        XP gains slow down if you repeat the same action too rapidly — this is intentional. Play a variety of activities for the best overall progression.
+      </Step>
+
+      <Step title="Spend Knowledge to learn Adaptations">
+        As you play, you also passively accumulate **Knowledge** — a separate currency shown in the GUI. When you have enough Knowledge and have reached the required skill level, click an Adaptation in the GUI to learn it.
+
+        Most Adaptations can be leveled up multiple times. Each upgrade costs additional Knowledge and makes the Adaptation more powerful.
+      </Step>
+
+      <Step title="Watch your Power bar">
+        Every Adaptation you activate costs **Power**. Your total Power pool grows as your skills level up. When your Power is full, you need to unlearn (deactivate) an existing Adaptation before you can activate a new one.
+
+        This is Adapt's specialization mechanic — you can't have every Adaptation active simultaneously, so choose what fits your playstyle.
+
+        <Note>
+          Unless your server has enabled hardcore mode, unlearning an Adaptation refunds its Knowledge cost, so you can freely redistribute your Adaptations at any time.
+        </Note>
+      </Step>
+
+      <Step title="Check your progress">
+        Right-click a Bookshelf at any time to check your current levels, Knowledge balance, Power usage, and available Adaptations. Your progress is saved automatically and persists across sessions.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>

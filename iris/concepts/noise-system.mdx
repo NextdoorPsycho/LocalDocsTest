@@ -1,0 +1,332 @@
+---
+title: "Iris Noise System: Shaping Terrain with Generators"
+sidebarTitle: "Noise System"
+description: "Explore how Iris noise generators and styles define terrain heights, biome shapes, ore veins, and more — including how to preview and benchmark them."
+---
+
+At the heart of every Iris world is a collection of mathematical functions called **noise generators**. These functions take an X/Z (or X/Y/Z) coordinate pair and produce a floating-point value between 0 and 1. That single number is then mapped onto something meaningful — a terrain height, a biome boundary, the shape of a river, or the location of an ore vein. Understanding how noise generators work gives you precise control over what your world looks like at every scale.
+
+## Two Noise Objects You Will Encounter
+
+Iris has two related but distinct JSON objects for working with noise:
+
+| Object | File location | Primary use |
+|---|---|---|
+| `IrisNoiseGenerator` | Embedded in other objects (generators, biomes, etc.) | A single configurable noise layer, often composed into a larger generator |
+| `IrisGenerator` | `packs/<packname>/generators/<name>.json` | A named, reusable composite generator that defines terrain height for biomes |
+
+`IrisNoiseGenerator` is the low-level building block. `IrisGenerator` wraps one or more `IrisNoiseGenerator` instances together with interpolation and cliff settings to produce the final height output referenced by biomes.
+
+---
+
+## IrisNoiseGenerator Properties
+
+An `IrisNoiseGenerator` is an inline JSON snippet you embed in other objects. All of its fields are optional except `style` and `seed`.
+
+```json
+{
+  "style": {
+    "style": "SIMPLEX",
+    "zoom": 1.0
+  },
+  "seed": 0,
+  "zoom": 1.0,
+  "opacity": 1.0,
+  "octaves": 1,
+  "offsetX": 0,
+  "offsetY": 0,
+  "offsetZ": 0,
+  "exponent": 1.0,
+  "negative": false,
+  "parametric": false,
+  "bezier": false,
+  "sinCentered": false,
+  "enabled": true,
+  "fracture": []
+}
+```
+
+### Key Properties Explained
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `style` | `IrisGeneratorStyle` | `IRIS` | The noise style and zoom to use. See [Noise Styles](#noise-styles) below. |
+| `seed` | `long` | `0` | A seed offset added to the world seed for this generator, so multiple generators in the same pack don't produce identical patterns. |
+| `zoom` | `double` | `1.0` | Scales the input coordinates fed into the noise function. Higher values zoom out (larger features); lower values zoom in (smaller, more detailed features). |
+| `opacity` | `double` | `1.0` | An output multiplier clamped to `0–1`. Acts as the height contribution ceiling. |
+| `octaves` | `int` | `1` | Stacks multiple samples of the same noise at doubling frequencies, adding finer detail at each octave. Higher octave counts are more CPU-intensive. |
+| `exponent` | `double` | `1.0` | Raises the noise output to a power: `noise ^ exponent`. Values below `1.0` flatten the curve; values above `1.0` sharpen peaks. |
+| `negative` | `bool` | `false` | Inverts the output: `(-noise + opacity)`. Useful for depression features like valleys or craters. |
+| `parametric` | `bool` | `false` | Applies a smooth parametric S-curve to the output to make transitions softer. |
+| `bezier` | `bool` | `false` | Applies a Bézier curve to smooth the output. |
+| `sinCentered` | `bool` | `false` | Maps output through a sine curve so that both `0` and `1` produce `0` and only `0.5` produces `1.0` — good for ridge-like shapes. |
+| `offsetX/Y/Z` | `double` | `0` | Shifts the sampling coordinate. `offsetY` effectively adds a constant height offset to the output. |
+| `fracture` | `IrisNoiseGenerator[]` | `[]` | Child generators that distort the input coordinates of this generator before sampling, creating the wavy "iris swirl" look at the local level. |
+
+---
+
+## IrisGeneratorStyle
+
+`IrisGeneratorStyle` wraps a `NoiseStyle` enum value with additional configuration. Wherever you see a style field in a region, biome, or decorator, you are setting an `IrisGeneratorStyle`:
+
+```json
+{
+  "style": "CELLULAR_IRIS_DOUBLE",
+  "zoom": 1.0,
+  "fracture": null,
+  "exponent": 1.0,
+  "multiplier": 1.0,
+  "axialFracturing": false,
+  "expression": null
+}
+```
+
+You can also replace the built-in style with a custom `expression` (a reference to an `IrisExpression` file) or a `script` (a `.noise.kts` Kotlin script file) for fully custom noise shapes.
+
+---
+
+## Noise Styles
+
+Iris provides a large library of named noise styles grouped into families. The most commonly used ones are:
+
+### Simplex Family
+
+Smooth, continuous gradient noise. The workhorse for terrain height and large-scale blending.
+
+| Style | Notes |
+|---|---|
+| `SIMPLEX` | Single-octave simplex noise |
+| `BIOCTAVE_SIMPLEX` through `VIGOCTAVE_SIMPLEX` | 2–10 pre-baked octave variants |
+| `IRIS` | Volmit's signature style — simplex with built-in coordinate fracturing for organic flow |
+| `IRIS_DOUBLE` / `IRIS_THICK` / `IRIS_HALF` | Variants of the IRIS style with different intensity profiles |
+
+### Perlin Family
+
+Similar character to Simplex but often considered more "natural" due to its directional gradient nature.
+
+| Style | Notes |
+|---|---|
+| `PERLIN` | Standard single-octave Perlin |
+| `PERLIN_IRIS` | Perlin with Iris-style coordinate fracturing |
+| `PERLIN_IRIS_DOUBLE` / `PERLIN_IRIS_THICK` / `PERLIN_IRIS_HALF` | Intensity variants |
+
+### Cellular / Voronoi Family
+
+Produces polygonal cell regions. Useful for region/biome boundaries and distributed features.
+
+| Style | Notes |
+|---|---|
+| `CELLULAR` | Standard Voronoi/Worley noise |
+| `CELLULAR_IRIS` | Cellular cells distorted with Iris-style fracturing — the default for biome placement |
+| `CELLULAR_IRIS_DOUBLE` / `CELLULAR_IRIS_THICK` / `CELLULAR_IRIS_HALF` | Variants |
+| `CELLULAR_HEIGHT` | Inverse of vascular — returns `1.0` at the center of each cell |
+| `CELLULAR_HEIGHT_IRIS` | Cell-height noise with Iris fracturing |
+| Starcast variants (`CELLULAR_STARCAST_3/6/9/12`) | Smoother cell interiors using multi-sample averaging |
+
+### Fractal Family
+
+Fractal noise builds complexity through self-similar layers. Excellent for detailed terrain and ore veins.
+
+| Style | Notes |
+|---|---|
+| `FRACTAL_BILLOW_SIMPLEX` | Billow (absolute value) fractal — creates fluffy, cloud-like shapes |
+| `FRACTAL_FBM_SIMPLEX` | Fractional Brownian Motion — layered simplex; classic mountain terrain |
+| `FRACTAL_RM_SIMPLEX` | Rigid Multi fractal — sharp ridges and mountain peaks |
+| Multi-octave variants | Prefixed with `BIOCTAVE_` through `VIGOCTAVE_` (2–10 octaves) |
+| `FRACTAL_BILLOW_PERLIN` / `FRACTAL_FBM_PERLIN` | Perlin-based fractal equivalents |
+| `FRACTAL_CUBIC` / `FRACTAL_CUBIC_IRIS` | Cubic noise fractals for smoother rolling terrain |
+| `FRACTAL_SMOKE` | Very detailed smoke-like fractal, good for cloud/mist effects |
+
+### Vascular Family
+
+Vascular noise returns values that peak toward the borders between Voronoi cells and are low in the center — ideal for river networks and vein-like structures.
+
+| Style | Notes |
+|---|---|
+| `VASCULAR` | Standard vascular/Worley border noise |
+| `VASCULAR_THIN` | Thinner veins (the default river style in regions) |
+| `VASCULAR_IRIS` | Vascular with Iris-style fracturing |
+| `VASCULAR_IRIS_DOUBLE` / `VASCULAR_IRIS_THICK` | Intensity variants |
+
+### Iris Signature Styles
+
+Iris-exclusive styles that combine multiple noise layers into one pre-baked shape:
+
+| Style | Description |
+|---|---|
+| `IRIS` | Wispy, fracture-distorted simplex — the plugin's default aesthetic |
+| `CLOVER` | Smooth blob-like cells with sharp borders |
+| `CLOVER_BILINEAR` / `CLOVER_BICUBIC` / `CLOVER_HERMITE` | Clover with different interpolation |
+| `GLOB` | Cellular noise with soft, rounded "glob" shapes |
+| `GLOB_IRIS` | Glob with Iris fracturing |
+| `NOWHERE` | Perlin-based complex composite ("classic German engineering") |
+| `STATIC` | White noise — purely random, useful for block scattering |
+| `FLAT` | Always returns `0.5` — effectively disabled; used as a no-op placeholder |
+
+---
+
+## Named Generator Files (IrisGenerator)
+
+When a biome references a generator in its `generators` array, Iris looks for a file at `packs/<packname>/generators/<name>.json`. Named generators are reusable across many biomes and support additional features:
+
+```json
+{
+  "seed": 1,
+  "zoom": 1.0,
+  "opacity": 1.0,
+  "interpolator": {
+    "function": "BICUBIC",
+    "horizontalScale": 4,
+    "verticalScale": 4
+  },
+  "composite": [
+    {
+      "style": {
+        "style": "IRIS",
+        "zoom": 1.0
+      },
+      "seed": 0,
+      "zoom": 1.0,
+      "opacity": 1.0,
+      "octaves": 2
+    }
+  ],
+  "cliffHeightMin": 0,
+  "cliffHeightMax": 0
+}
+```
+
+### Composite Noise
+
+The `composite` array holds one or more `IrisNoiseGenerator` instances whose outputs are summed (or multiplied if `multiplicitive: true`) to produce the final height value. Each entry contributes proportionally to its `opacity`.
+
+### Interpolation
+
+The `interpolator` smooths noise values across chunk boundaries to prevent visible seams. Available `function` values include `BILINEAR`, `BICUBIC`, `HERMITE`, `STARCAST_3`, `STARCAST_6`, and more. The `horizontalScale` and `verticalScale` values control the smoothing radius in blocks.
+
+### Cliff Generator
+
+Setting `cliffHeightMin` and `cliffHeightMax` above `0` enables a cliff-quantization pass. The engine rounds terrain heights to the nearest multiple of a noise-sampled cliff height, producing staircase-style cliff faces.
+
+---
+
+## Expressions
+
+An `IrisExpression` file lets you combine multiple noise outputs using a free-form math string. Expressions live at `packs/<packname>/expressions/<name>.json`:
+
+```json
+{
+  "variables": [
+    {
+      "name": "ridge",
+      "generator": "ridge_noise",
+      "zoom": 1.0
+    },
+    {
+      "name": "base",
+      "generator": "base_terrain",
+      "zoom": 1.0
+    }
+  ],
+  "expression": "ridge * 0.4 + base * 0.6"
+}
+```
+
+The expression string always has `x`, `y`, and `z` available as built-in variables. You can register any number of additional named variables, each backed by a generator file. Functions from Paralithic's math library (sin, cos, abs, pow, etc.) are available.
+
+Reference an expression in a generator style like this:
+
+```json
+"style": {
+  "expression": "my_expression"
+}
+```
+
+<Warning>
+Expressions are evaluated per-coordinate and can be significantly slower than built-in noise styles. Profile your pack before shipping with complex expression chains.
+</Warning>
+
+---
+
+## Studio Tools
+
+Iris ships two in-game studio tools for working with noise interactively.
+
+### Noise Explorer
+
+Open the visual noise preview GUI to see any `NoiseStyle` rendered as a 2D map in real time:
+
+```
+/iris studio noise
+```
+
+This opens a map viewer where you can tweak style, zoom, seed, and output shaping properties and see results immediately without modifying any JSON files.
+
+### Performance Profiler
+
+Benchmark how long your noise pipeline takes per chunk:
+
+```
+/iris studio profile <dimensionname>
+```
+
+The profiler reports breakdown timings for each engine stream (terrain, biome, decorator, object placement, etc.) so you can identify which parts of your pack are the most CPU-intensive and where to optimize.
+
+<Tip>
+If your server is struggling with generation speed, the most common culprits are high-octave fractal noise generators and deeply nested fracture chains. Use the profiler output to pinpoint them, then simplify or cache those generators.
+</Tip>
+
+---
+
+## A Complete Noise Generator Example
+
+The snippet below defines a named generator file that produces rolling hills with occasional sharp ridges:
+
+```json
+{
+  "seed": 42,
+  "zoom": 1.0,
+  "opacity": 1.0,
+  "interpolator": {
+    "function": "BICUBIC",
+    "horizontalScale": 4,
+    "verticalScale": 4
+  },
+  "composite": [
+    {
+      "style": {
+        "style": "IRIS",
+        "zoom": 2.0
+      },
+      "seed": 0,
+      "zoom": 1.0,
+      "opacity": 0.7,
+      "octaves": 2,
+      "exponent": 1.2
+    },
+    {
+      "style": {
+        "style": "FRACTAL_RM_SIMPLEX",
+        "zoom": 0.5
+      },
+      "seed": 100,
+      "zoom": 1.0,
+      "opacity": 0.3,
+      "octaves": 1,
+      "sinCentered": true
+    }
+  ]
+}
+```
+
+Save this as `packs/<packname>/generators/rolling_hills.json`, then reference it from a biome:
+
+```json
+"generators": [
+  {
+    "generator": "rolling_hills",
+    "min": 0,
+    "max": 40
+  }
+]
+```

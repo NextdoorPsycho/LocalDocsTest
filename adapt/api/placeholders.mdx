@@ -1,0 +1,191 @@
+---
+title: "Adapt PlaceholderAPI Placeholders Reference"
+sidebarTitle: "Placeholders"
+description: "Complete reference for all %adapt_…% PlaceholderAPI placeholders — player stats, per-skill values, and per-adaptation levels."
+---
+
+Adapt registers a full set of PlaceholderAPI placeholders that expose player progression data to any plugin that supports PAPI — scoreboards, TAB plugins, chat formatters, NPC dialogue systems, condition checkers, and more. All placeholders use the `adapt` identifier and follow a three-segment pattern: `%adapt_<category>_<target>_<attribute>%`. This page lists every supported placeholder, what it returns, and practical usage examples.
+
+<Note>
+  [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) must
+  be installed on your server for these placeholders to resolve. Adapt registers
+  its expansion automatically at startup — no `/papi ecloud download` step is
+  needed. If a player has no data yet, placeholders return `"0"` rather than
+  null or an error string.
+</Note>
+
+---
+
+## Player-level placeholders
+
+These placeholders return global stats for the requesting player. The segment pattern is `%adapt_player_<attribute>%`.
+
+| Placeholder | Return type | Description |
+|---|---|---|
+| `%adapt_player_level%` | Integer | Overall master level, derived from total master XP via the XP curve |
+| `%adapt_player_multiplier%` | Double | Combined active XP multiplier (global boosts, wisdom bonuses, etc.) |
+| `%adapt_player_availablepower%` | Double | Unspent Power remaining (`maxpower − usedpower`) |
+| `%adapt_player_maxpower%` | Double | Total Power pool size, which scales with master level |
+| `%adapt_player_usedpower%` | Double | Power currently consumed by all active adaptations |
+| `%adapt_player_wisdom%` | Double | Player's accumulated Wisdom stat |
+| `%adapt_player_masterxp%` | Double | Raw master XP total (the value used to derive player level) |
+| `%adapt_player_seenthings%` | Integer | Total unique discoveries across all discovery categories (blocks, biomes, mobs, foods, items, enchants, worlds, people, potion effects, recipes) |
+
+<Tip>
+  Power is the resource players spend to keep adaptations active. A player's
+  `availablepower` dropping to zero means they cannot learn any more adaptations
+  without levelling up or unlearning existing ones — surfacing this in a
+  scoreboard helps players understand why they cannot progress.
+</Tip>
+
+---
+
+## Per-skill placeholders
+
+Replace `<skillname>` with the lowercase registry name of the skill (see the table below for the full list of built-in skill names). The segment pattern is `%adapt_skill_<skillname>_<attribute>%`.
+
+| Placeholder | Return type | Description |
+|---|---|---|
+| `%adapt_skill_<skillname>_level%` | Integer | Player's current level in the named skill |
+| `%adapt_skill_<skillname>_knowledge%` | Double | Accumulated Knowledge in the named skill (unspent currency used to buy adaptations) |
+| `%adapt_skill_<skillname>_xp%` | Double | Raw XP total in the named skill (formatted to two decimal places) |
+| `%adapt_skill_<skillname>_freshness%` | Double | Anti-grind freshness value for the skill (1.0 = fully fresh, decreases with repetitive actions) |
+| `%adapt_skill_<skillname>_multiplier%` | Double | Effective XP multiplier currently applied to this skill |
+| `%adapt_skill_<skillname>_name%` | String | Localized display name of the skill |
+
+### Built-in skill names
+
+| Skill name (use in placeholder) | Displayed name |
+|---|---|
+| `agility` | Agility |
+| `architect` | Architect |
+| `axes` | Axes |
+| `blocking` | Blocking |
+| `brewing` | Brewing |
+| `chronos` | Chronos |
+| `crafting` | Crafting |
+| `discovery` | Discovery |
+| `enchanting` | Enchanting |
+| `excavation` | Excavation |
+| `herbalism` | Herbalism |
+| `hunter` | Hunter |
+| `nether` | Nether |
+| `pickaxes` | Pickaxes |
+| `ranged` | Ranged |
+| `rift` | Rift |
+| `seaborne` | Seaborne |
+| `stealth` | Stealth |
+| `swords` | Swords |
+| `taming` | Taming |
+| `tragoul` | TragOul |
+| `unarmed` | Unarmed |
+
+**Example:** `%adapt_skill_swords_level%` → `12`
+
+---
+
+## Per-adaptation placeholders
+
+Replace `<id>` with the adaptation's kebab-case identifier. The segment pattern is `%adapt_adaptation_<id>_<attribute>%`.
+
+| Placeholder | Return type | Description |
+|---|---|---|
+| `%adapt_adaptation_<id>_level%` | Integer | Player's current level for this adaptation (0 = not learned) |
+| `%adapt_adaptation_<id>_maxlevel%` | Integer | Maximum level that can be learned for this adaptation |
+| `%adapt_adaptation_<id>_name%` | String | Localized display name of the adaptation |
+
+### Finding an adaptation's ID
+
+Adaptation IDs are the kebab-case strings passed to `super(...)` in each adaptation's constructor. For the built-in content, a reliable way to discover them is to look at the adaptation config files Adapt generates under `plugins/Adapt/adapt/adaptations/` — each file is named `<id>.toml`.
+
+**Examples of built-in IDs:**
+
+| Adaptation | ID to use in placeholder |
+|---|---|
+| Swords – Bloody Blade | `swords-bloody-blade` |
+| Swords – Poisoned Blade | `swords-poisoned-blade` |
+| Herbalism – Growth Aura | `herbalism-growth-aura` |
+| Stealth – Ghost Armor | `stealth-ghost-armor` |
+| Agility – Sprint Charge | `agility-sprint-charge` |
+
+**Example:** `%adapt_adaptation_herbalism-growth-aura_level%` → `3`
+
+<Note>
+  Internally, adaptation IDs are stored with a UUID prefix for uniqueness. The
+  placeholder parser strips the UUID prefix automatically, so you only need the
+  human-readable portion (e.g. `swords-bloody-blade`).
+</Note>
+
+---
+
+## Usage examples
+
+### Scoreboard / TAB plugin
+
+Most scoreboard and TAB plugins accept a YAML list of lines. Use PAPI placeholders directly in those strings:
+
+```yaml
+scoreboard:
+  title: "&6&lAdapt"
+  lines:
+    - "&eMaster Level: &f%adapt_player_level%"
+    - "&ePower: &f%adapt_player_usedpower%&7/&f%adapt_player_maxpower%"
+    - "&eAvailable: &f%adapt_player_availablepower%"
+    - ""
+    - "&aSwords: &f%adapt_skill_swords_level%"
+    - "&aHerbalism: &f%adapt_skill_herbalism_level%"
+    - "&aAgility: &f%adapt_skill_agility_level%"
+    - ""
+    - "&bXP Mult: &f%adapt_player_multiplier%x"
+```
+
+### Chat format (EssentialsX)
+
+In `plugins/Essentials/config.yml`, the `format` key supports PAPI via the `{placeholders}` token or direct `%placeholder%` syntax (with the EssX-PAPI extension):
+
+```
+format: '&8[&6Lv.%adapt_player_level%&8] {DISPLAYNAME}&7: &f{MESSAGE}'
+```
+
+### CMI / DeluxeChat conditions
+
+Prefix a chat rank badge based on master level:
+
+```yaml
+prefix:
+  - condition: "%adapt_player_level% >= 50"
+    value: "&c[Veteran] "
+  - condition: "%adapt_player_level% >= 25"
+    value: "&e[Adept] "
+  - default: ""
+```
+
+### Citizens / Denizen NPC dialogue
+
+Check whether a player has learned a specific adaptation before granting a quest reward:
+
+```
+- if %adapt_adaptation_swords-bloody-blade_level% >= 1:
+    - narrate "You have mastered the Bloody Blade technique!"
+- else:
+    - narrate "You have not yet learned Bloody Blade."
+```
+
+### PlaceholderAPI condition check (ProtocolLib / SkinsRestorer etc.)
+
+```
+%adapt_adaptation_stealth-ghost-armor_level% > 0
+```
+
+Returns `"1"` (truthy) if the player has learned Ghost Armor at any level, `"0"` if not.
+
+---
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Placeholder renders literally as `%adapt_player_level%` | PlaceholderAPI is not installed or not enabled | Install PAPI and restart |
+| Placeholder always returns `0` | Player has never joined with Adapt active, so no data file exists yet | This is expected; data is created on first join |
+| Adaptation placeholder always returns `0` | The adaptation ID does not match | Check `plugins/Adapt/adapt/adaptations/` for the correct filename |
+| Per-skill placeholder returns `0` for a known skill | Skill name is misspelled or uses wrong case | Use all-lowercase, e.g. `tragoul` not `TragOul` |

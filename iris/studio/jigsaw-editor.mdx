@@ -1,0 +1,151 @@
+---
+title: "Iris Jigsaw Editor: Building Modular Structures"
+sidebarTitle: "Jigsaw Editor"
+description: "Build modular, multi-piece Jigsaw structures in Iris by defining pieces, pools, connectors, and assembly rules in JSON."
+---
+
+Jigsaw structures in Iris are modular — they are assembled at runtime from individual building blocks called pieces, which snap together at defined connection points called connectors. Unlike a single `.iob` object that is always placed the same way, a jigsaw structure can produce a different layout each time it generates while still obeying a consistent architectural grammar. Villages, dungeons, mine shafts, and branching cave systems are all natural candidates for jigsaw assembly.
+
+## Core concepts
+
+Before opening the editor it helps to understand the three-layer hierarchy that every jigsaw structure is built from.
+
+| Concept | JSON file location | Description |
+|---------|--------------------|-------------|
+| **Jigsaw Piece** | `jigsaw-pieces/*.json` | A single structure component backed by one `.iob` object. Each piece declares one or more connectors — the attachment faces where other pieces may join. |
+| **Jigsaw Pool** | `jigsaw-pools/*.json` | An ordered collection of pieces. When the assembler needs to extend a connector, it picks a compatible piece from a pool. |
+| **Jigsaw Structure** | `jigsaw-structures/*.json` | The top-level configuration that names a starting pool, sets a maximum depth (how many pieces deep the structure can grow), and defines termination rules. |
+
+**Connectors** are the attachment points you mark on a piece. A connector has a direction (the face it opens toward) and a type label. Two connectors can attach if their type labels match, ensuring that doorways line up with doorways and paths lead to paths.
+
+## Step 1 — Create the object
+
+Every jigsaw piece needs a backing `.iob` object. Build your structure component in-game, then save it with the Object Editor:
+
+```
+/iris object save <dimension> <name>
+```
+
+See the [Object Editor guide](/iris/studio/object-editor) for full instructions on creating and saving `.iob` files.
+
+## Step 2 — Create a jigsaw piece
+
+With the object ready, create a jigsaw piece JSON and open it in the editor:
+
+```
+/iris jigsaw create <piece> <project> <object>
+```
+
+| Parameter | Description |
+|-----------|-------------|
+| `piece` | Name for the new piece (becomes `jigsaw-pieces/<piece>.json`) |
+| `project` | The pack folder name (load key) to create the piece inside |
+| `object` | The load key of the `.iob` object to back this piece |
+
+Iris pastes the object into the world around you and enters the jigsaw editor. The chat confirms you are in the editor and reminds you of the connector controls:
+
+```
+* Right Click blocks to make them connectors
+* Right Click connectors to orient them
+* Shift + Right Click connectors to remove them
+```
+
+## Step 3 — Define connectors
+
+With the object pasted in front of you, walk up to any face that should be an attachment point and **right-click** it. Iris marks that block as a connector and shows it visually. Connectors have a direction (determined by which face you click) that tells the assembler which way the next piece should extend.
+
+- **Right-click** a non-connector block → creates a connector on that face.
+- **Right-click** an existing connector → cycles through the available orientations.
+- **Shift + right-click** an existing connector → removes the connector.
+
+Place connectors on every face of the piece that should be able to accept an adjoining piece. Doorways, tunnel openings, and path ends are the most common connector locations.
+
+## Step 4 — Save and exit
+
+Save your connector layout and exit the editor:
+
+```
+/iris jigsaw save
+```
+
+This writes the connector data back to the piece's JSON file and closes the editor. To exit without saving:
+
+```
+/iris jigsaw exit
+```
+
+## Step 5 — Configure pools and structures
+
+After creating pieces, wire them together in pool and structure JSON files. Open them in VSCode using the [VSCode integration](/iris/studio/vscode-integration) for full schema autocomplete.
+
+**Example pool** (`jigsaw-pools/dungeon-rooms.json`):
+
+```json
+{
+  "name": "dungeon-rooms",
+  "pieces": [
+    { "piece": "dungeon/room-small", "weight": 3 },
+    { "piece": "dungeon/room-large", "weight": 1 },
+    { "piece": "dungeon/corridor",   "weight": 5 }
+  ]
+}
+```
+
+**Example structure** (`jigsaw-structures/dungeon.json`):
+
+```json
+{
+  "name": "dungeon",
+  "startPool": "dungeon-rooms",
+  "maxDepth": 8,
+  "terminators": ["dungeon/dead-end"]
+}
+```
+
+`maxDepth` controls how many attachment steps Iris takes from the starting piece. Higher values produce larger structures but consume more generation time.
+
+## Testing the structure in-world
+
+Place the full assembled structure at your current position to check that pieces connect correctly:
+
+```
+/iris jigsaw place <structure>
+```
+
+Iris assembles the structure in real time and reports how many pieces were generated and how long assembly took. Inspect the result, adjust your connector placements or pool weights, and repeat until the output matches your design intent.
+
+<Tip>
+Combine `/iris jigsaw place` with `/iris studio hotload` for a rapid feedback loop: edit pool weights in VSCode, hotload, then place the structure again — no server restart needed.
+</Tip>
+
+## Editing an existing piece
+
+To reopen the connector editor for a piece you already saved:
+
+```
+/iris jigsaw edit <piece>
+```
+
+Iris pastes the backing object into the world and re-enters the editor with the existing connectors already marked. Make your changes, then use `/iris jigsaw save` to write them back.
+
+## Command reference
+
+| Command | Description |
+|---------|-------------|
+| `/iris jigsaw create <piece> <project> <object>` | Create a new piece and open it for editing |
+| `/iris jigsaw edit <piece>` | Open an existing piece in the connector editor |
+| `/iris jigsaw save` | Save connector changes and exit the editor |
+| `/iris jigsaw exit` | Exit the editor without saving |
+| `/iris jigsaw place <structure>` | Assemble and place a jigsaw structure in-world |
+
+## JSON file layout
+
+| File type | Path inside pack | Purpose |
+|-----------|-----------------|---------|
+| Jigsaw pieces | `jigsaw-pieces/<name>.json` | Defines a piece: its backing object and connector list |
+| Jigsaw pools | `jigsaw-pools/<name>.json` | Groups pieces together with relative weights |
+| Jigsaw structures | `jigsaw-structures/<name>.json` | Top-level assembly config (start pool, depth, terminators) |
+
+<Note>
+Jigsaw commands require an active Studio session (`/iris studio open`) because the editor needs an Iris-generated world to paste objects into.
+</Note>

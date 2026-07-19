@@ -1,0 +1,143 @@
+---
+title: "Configuring Adapt Skills and Individual Adaptations"
+sidebarTitle: "Skills Config"
+description: "Learn how to configure individual Adapt skills and adaptations using per-skill and per-adaptation TOML files, permission blacklists, and reset commands."
+---
+
+Beyond the main `adapt.toml` file, Adapt gives you granular control over every individual skill and adaptation through dedicated TOML configuration files. You can disable specific skills entirely, tune how much Knowledge each adaptation costs to learn, cap maximum levels, and block access for certain players using permissions — all without touching the main config.
+
+---
+
+## Per-Skill Configuration Files
+
+Each skill has its own configuration file located at:
+
+```
+plugins/adapt/adapt/skills/<skill-name>.toml
+```
+
+For example, the Swords skill file is at `plugins/adapt/adapt/skills/swords.toml` and the Agility skill file is at `plugins/adapt/adapt/skills/agility.toml`.
+
+Every skill config contains at minimum an `enabled` flag and a `minXp` setting, along with any skill-specific options.
+
+**To disable a skill entirely**, set `enabled = false` in that skill's file:
+
+```toml
+[skill]
+enabled = false
+```
+
+When a skill is disabled, players cannot earn XP toward it, its adaptations are unavailable in the GUI, and any active adaptation effects from that skill stop firing.
+
+<Note>
+Skill configuration files are created with defaults on first run. If a file does not exist yet, start the server once to generate all defaults, then edit as needed.
+</Note>
+
+---
+
+## Per-Adaptation Configuration Files
+
+Each adaptation also has its own configuration file at:
+
+```
+plugins/adapt/adapt/adaptations/<adaptation-name>.toml
+```
+
+Adaptation file names follow the pattern `<skill>-<adaptation>.toml`, for example:
+- `plugins/adapt/adapt/adaptations/swords-bleeding.toml`
+- `plugins/adapt/adapt/adaptations/pickaxe-veinminer.toml`
+- `plugins/adapt/adapt/adaptations/tragoul-lifesteal.toml`
+
+### Common Fields
+
+All adaptation config files share a standard set of fields in the `[adaptation]` block:
+
+| Field | Description |
+|---|---|
+| `enabled` | Whether this adaptation is available to players at all. Set to `false` to hide and disable it completely. |
+| `permanent` | If `true`, this adaptation is always active once learned, regardless of its level. |
+| `showParticles` | Toggle the particle effects produced when this adaptation triggers. |
+| `baseCost` | The base Knowledge Orb cost to learn this adaptation. |
+| `initialCost` | The Knowledge cost for the first level (level 1). |
+| `costFactor` | A multiplier applied to the cost for each additional level beyond the first. |
+| `maxLevel` | The maximum level players can invest in this adaptation. |
+
+Behavior-specific fields (such as damage percentages, radii, or durations) vary per adaptation and are documented within each generated config file with inline comments.
+
+---
+
+## Resetting Configs to Defaults
+
+If you have made changes that cause unexpected behavior, Adapt provides commands to restore any config back to its generated defaults.
+
+| Command | Effect |
+|---|---|
+| `/adapt default skill <skill>` | Resets the specified skill's config file to default values. |
+| `/adapt default adaptation <skill:adaptation>` | Resets one adaptation's config file to defaults. |
+| `/adapt default all` | Archives all current config files into a backup folder and regenerates every config from defaults. |
+
+<Warning>
+`/adapt default all` archives your existing files but effectively starts fresh with default settings. Review the archived configs before running this on a live server, especially if you have heavily customized configurations.
+</Warning>
+
+---
+
+## Blacklisting by Permission
+
+You can block individual players or groups from accessing specific skills or adaptations by granting them a blacklist permission node. This works with any permission plugin, including LuckPerms.
+
+| Permission | Effect |
+|---|---|
+| `adapt.blacklist.<skillname>` | Blocks the player from the named skill entirely — no XP gain, no GUI access. |
+| `adapt.blacklist.<adaptationname>` | Blocks the player from learning or using the specific adaptation. |
+
+**Examples:**
+- `adapt.blacklist.chronos` — prevents the player from accessing the Chronos skill.
+- `adapt.blacklist.swords-bleeding` — prevents the player from learning Bleeding (Bloody Blade) from the Swords tree.
+
+This system is useful for creating tiered server experiences where some skills are locked behind a rank, purchase, or progression gate.
+
+---
+
+## Example: Disabling an Adaptation for All Players
+
+To completely disable the Bleeding adaptation on your server, edit `plugins/adapt/adapt/adaptations/swords-bleeding.toml`:
+
+```toml
+[adaptation]
+enabled = false
+```
+
+Save the file. Because Adapt hot-reloads configs, the adaptation will be disabled immediately without a server restart.
+
+---
+
+## Example: Adjusting Knowledge Cost and Max Level
+
+To make Vein Mining more expensive and cap it at level 5:
+
+```toml
+[adaptation]
+baseCost = 500
+maxLevel = 5
+costFactor = 1.5
+```
+
+With these values, level 1 costs 500 Knowledge, and each subsequent level costs 50% more than the last. At level 5, the total Knowledge investment is substantial — appropriate for a server where you want Vein Mining to be a late-game unlock.
+
+---
+
+## Example: Combining Blacklists with LuckPerms
+
+The following LuckPerms commands create a setup where all players are blocked from the TragOul skill by default, but VIP-rank players are not:
+
+```
+/lp group default permission set adapt.blacklist.tragoul true
+/lp group vip permission set adapt.blacklist.tragoul false
+```
+
+This pattern works for any skill or individual adaptation, giving you fine-grained control over which content each player tier can access.
+
+<Tip>
+Use `/adapt debug pap` to print a full list of all adaptation permission nodes, and `/adapt debug psp` to print all skill permission nodes. Copy from these lists rather than typing node names manually to avoid typos.
+</Tip>

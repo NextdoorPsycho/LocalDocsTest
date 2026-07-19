@@ -1,0 +1,357 @@
+---
+title: "Adapt Developer API: Creating Custom Skills and Adaptations"
+sidebarTitle: "API Overview"
+description: "Add custom skills and adaptations to Adapt using its public Java API. Covers SimpleSkill, SimpleAdaptation, player data access, and land protection integration."
+---
+
+Adapt exposes a public Java API that lets you create custom skills and adaptations as part of your own Bukkit/Paper plugin. Your plugin hooks into Adapt's `SkillRegistry` at startup, and your skills and adaptations then participate in the same tick loop, XP curve, Knowledge economy, and Power system as the built-in content. This page walks you through every major integration point, grounded in the actual source interfaces.
+
+## Setup
+
+Add Adapt as a soft dependency in your `plugin.yml`. Soft dependency means your plugin will still load even if Adapt is absent — you just won't register your content. Always guard registration calls behind a presence check.
+
+```yaml
+# plugin.yml
+name: MyPlugin
+version: 1.0.0
+main: com.example.myplugin.MyPlugin
+softdepend: [Adapt]
+```
+
+You will also need Adapt on your compile classpath. If you use Maven or Gradle, add the Adapt jar as a `provided`/`compileOnly` dependency so it is not bundled into your own jar.
+
+<Note>
+  Adapt must be present on the server at runtime for your skills and adaptations
+  to register. Always check `Bukkit.getPluginManager().isPluginEnabled("Adapt")`
+  before calling any Adapt API method.
+</Note>
+
+---
+
+## Key packages
+
+| Package | Contents |
+|---|---|
+| `com.volmit.adapt.api.adaptation` | `Adaptation<T>` interface, `SimpleAdaptation<T>` base class |
+| `com.volmit.adapt.api.skill` | `Skill<T>` interface, `SimpleSkill<T>` base class, `SkillRegistry` |
+| `com.volmit.adapt.api.world` | `AdaptPlayer`, `PlayerData`, `PlayerSkillLine` — the runtime player model |
+| `com.volmit.adapt.api.xp` | XP curve maths (`XP`), multiplier objects (`XPMultiplier`) |
+| `com.volmit.adapt.api.protection` | `Protector` interface, `ProtectorRegistry` — land-claim integration |
+| `com.volmit.adapt.api.advancement` | `AdaptAdvancement` builder for in-game advancement trees |
+
+---
+
+## Creating a custom skill
+
+Extend `SimpleSkill<T>`, where `T` is a plain configuration POJO. `SimpleSkill` implements the `Skill<T>` interface and handles config file I/O (TOML, under `plugins/Adapt/adapt/skills/<name>.toml`), the Bukkit event listener lifecycle, and the tick scheduling.
+
+```java
+import com.volmit.adapt.api.skill.SimpleSkill;
+import com.volmit.adapt.api.world.AdaptPlayer;
+import lombok.NoArgsConstructor;
+import org.bukkit.Material;
+
+public class SkillFishing extends SimpleSkill<SkillFishing.Config> {
+
+    public SkillFishing() {
+        // name must be lowercase kebab-case; it becomes the skill's registry key
+        super("fishing", "🎣");
+        registerConfiguration(Config.class);
+        setDisplayName("Fishing");
+        setDescription("Rewards patient anglers with passive sea-themed bonuses.");
+        setIcon(Material.FISHING_ROD);
+        // tick interval in milliseconds — how often onTick() is called
+        setInterval(3000);
+
+        // Register your adaptations here
+        registerAdaptation(new FishingLuckyHook());
+        registerAdaptation(new FishingDeepDive());
+    }
+
+    @Override
+    public void onTick() {
+        // Called on the skill's interval for every online player.
+        // Use checkStatTrackersForOnlinePlayers() if you have stat trackers.
+        checkStatTrackersForOnlinePlayers();
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return getConfig().enabled;
+    }
+
+    @NoArgsConstructor
+    public static class Config {
+        public boolean enabled = true;
+    }
+}
+```
+
+### Registering your skill
+
+Call `registerSkill` on Adapt's `SkillRegistry` during your plugin's `onEnable`, after confirming Adapt is loaded.
+
+```java
+import com.volmit.adapt.Adapt;
+import org.bukkit.plugin.java.JavaPlugin;
+
+public class MyPlugin extends JavaPlugin {
+
+    @Override
+    public void onEnable() {
+        if (getServer().getPluginManager().isPluginEnabled("Adapt")) {
+            Adapt.instance.getAdaptServer()
+                .getSkillRegistry()
+                .registerSkill(SkillFishing.class);
+            getLogger().info("Registered custom Adapt skill: fishing");
+        }
+    }
+}
+```
+
+<Tip>
+  `registerSkill` takes the **class** object, not an instance. Adapt instantiates
+  the skill itself and handles its entire lifecycle from that point forward.
+</Tip>
+
+### Skill interface highlights
+
+The full `Skill<T>` interface (in `com.volmit.adapt.api.skill`) declares these key methods your implementation must satisfy:
+
+```java
+public interface Skill<T> extends Ticked, Component {
+    String getName();           // registry key, e.g. "fishing"
+    String getEmojiName();      // short emoji or symbol shown in chat
+    Material getIcon();         // item displayed in the skills GUI
+    String getDescription();    // shown in the GUI tooltip
+    boolean isEnabled();        // honour the config flag to allow admins to disable
+    T getConfig();              // returns the live config POJO
+    Class<T> getConfigurationClass();
+    void registerConfiguration(Class<T> type);
+    void registerAdaptation(Adaptation<?> a);
+    KList<Adaptation<?>> getAdaptations();
+    // ...and more for advancements, stat trackers, recipes
+}
+```
+
+---
+
+## Creating a custom adaptation
+
+Extend `SimpleAdaptation<T>`, which implements `Adaptation<T>`. Set all display properties in the constructor, then override `onTick()` to implement the passive effect.
+
+```java
+import com.volmit.adapt.api.adaptation.SimpleAdaptation;
+import com.volmit.adapt.api.world.AdaptPlayer;
+import lombok.NoArgsConstructor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+
+public class FishingLuckyHook extends SimpleAdaptation<FishingLuckyHook.Config> {
+
+    public FishingLuckyHook() {
+        super("fishing-lucky-hook");       // kebab-case ID, unique across all adaptations
+        registerConfiguration(Config.class);
+        setDisplayName("Lucky Hook");
+        setDescription("Passively improves loot while fishing.");
+        setIcon(Material.TROPICAL_FISH);
+        setMaxLevel(5);                    // default is already 5
+        setInitialCost(2);                 // Knowledge to unlock at level 1
+        setBaseCost(4);                    // Knowledge cost for subsequent levels
+        setCostFactor(0.45);               // exponential cost growth factor
+        setInterval(1000);                 // onTick frequency in milliseconds
+    }
+
+    @Override
+    public void onTick() {
+        // Iterate every online AdaptPlayer — this is the canonical pattern.
+        for (AdaptPlayer adaptPlayer : getServer().getOnlineAdaptPlayerSnapshot()) {
+            Player p = adaptPlayer.getPlayer();
+            if (hasAdaptation(p)) {
+                // getLevelPercent(p) returns a 0.0–1.0 value for this player's level.
+                int amplifier = (int) Math.floor(getLevelPercent(p) * 2);
+                p.addPotionEffect(new PotionEffect(
+                    PotionEffectType.LUCK, 80, amplifier, true, false, false));
+            }
+        }
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return getConfig().enabled;
+    }
+
+    // Award XP to a player from inside an event listener
+    // xp(Player, double) delegates upward to the parent skill's XP system.
+
+    @NoArgsConstructor
+    public static class Config {
+        public boolean enabled = true;
+        public double baseLuckDuration = 4.0; // seconds
+    }
+}
+```
+
+### Key `SimpleAdaptation` fields set in the constructor
+
+| Setter | Default | Purpose |
+|---|---|---|
+| `setMaxLevel(int)` | `5` | Highest level a player can learn |
+| `setInitialCost(int)` | `2` | Knowledge cost to unlock level 1 |
+| `setBaseCost(int)` | `4` | Knowledge cost per subsequent level |
+| `setCostFactor(double)` | `0.45` | Exponential scaling of cost with level |
+| `setInterval(long)` | `1000` ms | How often `onTick()` fires |
+| `setIcon(Material)` | `PAPER` | Item shown in the adaptation GUI card |
+
+<Warning>
+  Always call `registerConfiguration(Config.class)` in your constructor, even if
+  your `Config` class only has an `enabled` field. Adapt needs the class reference
+  to create, read, and hot-reload the TOML config file.
+</Warning>
+
+### Useful helpers available inside `SimpleAdaptation`
+
+```java
+// Check whether the current player has learned this adaptation at any level
+boolean learned = hasAdaptation(player);
+
+// Get the player's adaptation level (0 if not learned)
+int level = getLevel(player);
+
+// Normalize level to 0.0–1.0 for lerp-friendly calculations
+double pct = getLevelPercent(player);
+
+// Award XP in the parent skill for this player
+xp(player, 25.0);
+
+// Award XP with a reward key for anti-grind freshness tracking
+xp(player, 25.0, "lucky-hook.fish-caught");
+
+// Get the AdaptPlayer wrapper (never null for online players)
+AdaptPlayer ap = getPlayer(player);
+```
+
+---
+
+## Accessing player data
+
+You can read and write a player's Adapt state at any time through `AdaptPlayer` and its inner `PlayerData`.
+
+```java
+import com.volmit.adapt.Adapt;
+import com.volmit.adapt.api.world.AdaptPlayer;
+import com.volmit.adapt.api.world.PlayerData;
+import com.volmit.adapt.api.world.PlayerSkillLine;
+import org.bukkit.entity.Player;
+
+// Retrieve the live AdaptPlayer for an online player
+AdaptPlayer ap = Adapt.instance.getAdaptServer().getPlayer(player);
+
+// PlayerData holds all persistent state
+PlayerData data = ap.getData();
+
+// Overall player level (derived from master XP via the XP curve)
+int masterLevel = data.getLevel();
+
+// Master XP total
+double masterXp = data.getMasterXp();
+
+// Power budget
+int maxPower       = data.getMaxPower();      // scales with master level
+int usedPower      = data.getUsedPower();     // sum of all learned adaptation levels
+int availablePower = data.getAvailablePower(); // maxPower - usedPower
+
+// Per-skill data
+PlayerSkillLine swords = data.getSkillLine("swords");
+int   skillLevel     = swords.getLevel();
+double skillXp       = swords.getXp();
+long   knowledge     = swords.getKnowledge();
+double freshness     = swords.getFreshness();  // anti-grind, 0.0–1.0
+double multiplier    = swords.getMultiplier();
+
+// Adaptation level within a skill line
+int bleedingLevel = swords.getAdaptationLevel("swords-bleeding");
+
+// Unique discovery count (what %adapt_player_seenthings% returns)
+int seenThings = data.getSeenBlocks().getSeen().size()
+    + data.getSeenBiomes().getSeen().size()
+    + data.getSeenMobs().getSeen().size();
+    // … plus seenEnchants, seenFoods, seenItems, seenPeople,
+    //        seenPotionEffects, seenRecipes, seenWorlds, seenEnvironments
+```
+
+<Note>
+  `getPlayer(Player)` always returns a non-null `AdaptPlayer` for an online
+  player. For offline reads (stats screens, etc.) use
+  `AdaptServer.peekData(UUID)`, which loads the JSON file from disk if needed.
+</Note>
+
+---
+
+## Land-protection integration
+
+If your plugin (or another plugin on the server) enforces land claims, implement the `Protector` interface so that Adapt's adaptations respect those claims. Each method returns `true` to **allow** the action and `false` to **deny** it.
+
+```java
+import com.volmit.adapt.api.adaptation.Adaptation;
+import com.volmit.adapt.api.protection.Protector;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+
+public class MyClaimProtector implements Protector {
+
+    @Override
+    public String getName() {
+        return "MyClaimPlugin";
+    }
+
+    @Override
+    public boolean isEnabledByDefault() {
+        return true;
+    }
+
+    @Override
+    public boolean canBlockBreak(Player player, Location blockLocation, Adaptation<?> adaptation) {
+        // Allow if the player owns the claim, deny otherwise
+        return MyClaimPlugin.canBuild(player, blockLocation);
+    }
+
+    @Override
+    public boolean canBlockPlace(Player player, Location blockLocation, Adaptation<?> adaptation) {
+        return MyClaimPlugin.canBuild(player, blockLocation);
+    }
+
+    @Override
+    public boolean canPVP(Player player, Location victimLocation, Adaptation<?> adaptation) {
+        return MyClaimPlugin.isPvpAllowed(victimLocation);
+    }
+
+    @Override
+    public boolean checkRegion(Player player, Location location, Adaptation<?> adaptation) {
+        return MyClaimPlugin.isInAllowedRegion(player, location);
+    }
+}
+```
+
+Register your `Protector` during `onEnable`, after confirming Adapt is present:
+
+```java
+Adapt.instance.getProtectorRegistry().registerProtector(new MyClaimProtector());
+```
+
+You can unregister it during `onDisable`:
+
+```java
+Adapt.instance.getProtectorRegistry().unregisterProtector(myProtectorInstance);
+```
+
+The full `Protector` interface provides six override points: `canBlockBreak`, `canBlockPlace`, `canPVP`, `canPVE`, `canInteract`, `canAccessChest`, and `checkRegion`. All of them default to `true` (allow everything), so you only need to override the methods relevant to your claim system.
+
+<Tip>
+  Adapt ships with built-in protectors for WorldGuard, GriefDefender,
+  GriefPrevention, Residence, Factions, LockettePro, and ChestProtect. You
+  only need to write your own `Protector` for claim systems that are not already
+  covered.
+</Tip>

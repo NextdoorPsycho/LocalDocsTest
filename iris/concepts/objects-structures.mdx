@@ -1,0 +1,391 @@
+---
+title: "Objects and Structures in Iris World Generation"
+sidebarTitle: "Objects & Structures"
+description: "Learn how Iris places .iob files, assembles modular jigsaw structures from connector-linked pieces, configures decorators, and fills containers with loot."
+---
+
+Iris gives you several complementary systems for placing man-made and natural structures in your world. At the simplest end, a single **.iob object file** drops a hand-built schematic into a biome. At the complex end, a **jigsaw structure** assembles a full village or dungeon from interchangeable modular pieces at runtime. In between, **decorators** scatter surface detail across every chunk, and **loot tables** fill chests and barrels with custom item sets wherever your structures land.
+
+---
+
+## Objects (.iob Files)
+
+An Iris object is a binary schematic captured directly in-game. Unlike vanilla `.schem` files, the `.iob` format is compact and designed for high-speed parallel loading during world generation.
+
+### Creating Objects
+
+You have two ways to create `.iob` files:
+
+**In-game wand tool** — Use the Iris studio wand (accessible through the studio commands) to select a cuboid region in-world, then save it:
+
+```
+/iris studio wand
+```
+
+Select two corners of your build, then export the selection to an object file in your pack's `objects/` folder.
+
+**Converting from .schem** — If you already have WorldEdit schematics, Iris can convert them into the `.iob` format using the studio conversion command.
+
+Object files live at:
+
+```
+packs/<packname>/objects/<name>.iob
+```
+
+<Note>
+Objects capture all block states in the selection including waterlogged blocks, rotation, and block entity data. Air blocks are stored as "empty" and will replace whatever exists at the placement site unless you enable `bore` mode (see below).
+</Note>
+
+### Placing Objects in a Biome
+
+Add an `IrisObjectPlacement` entry to a biome's or region's `objects` array:
+
+```json
+"objects": [
+  {
+    "place": ["ruined_tower", "collapsed_wall"],
+    "chance": 0.02,
+    "density": 1,
+    "rotation": {
+      "enabled": true,
+      "yAxis": {
+        "min": 0,
+        "max": 360,
+        "interval": 90
+      }
+    },
+    "bore": false,
+    "smartBore": false,
+    "mode": "CENTER_HEIGHT"
+  }
+]
+```
+
+#### Key Placement Properties
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `place` | `string[]` | required | List of object load keys. Iris randomly picks one from the list each time it places. |
+| `chance` | `double` | `1.0` | Probability (0–1) that this placement entry fires for a given chunk. |
+| `density` | `int` | `1` | If `chance` succeeds, how many objects to place in that chunk. |
+| `rotation` | `IrisObjectRotation` | default | Controls Y-axis and optional X/Z rotation. Set `enabled: true` and define `yAxis` min/max/interval to randomize facing. |
+| `bore` | `bool` | `false` | Clears the bounding-box volume with air before placing the object — useful for underground structures so they don't embed inside rock. |
+| `smartBore` | `bool` | `false` | A more precise bore that only clears interior "room" space, preserving terrain that should naturally intersect the edges. Slower to load but produces cleaner results. |
+| `boreExtendMaxY` | `int` | `0` | Extends the bore clearance upward by this many blocks above the object's top. |
+| `boreExtendMinY` | `int` | `0` | Extends the bore clearance downward below the object's bottom (use negative values). |
+| `underwater` | `bool` | `false` | Place on the terrain heightmap rather than the water surface. |
+| `onwater` | `bool` | `false` | Place at the fluid surface (e.g. for boats or floating platforms). |
+| `waterloggable` | `bool` | `false` | Waterlog any blocks that support it when placed under water. |
+| `mode` | `ObjectPlaceMode` | `CENTER_HEIGHT` | Algorithm used to anchor the object vertically (`CENTER_HEIGHT`, `FAST_MAX_HEIGHT`, `CENTER_HEIGHT_RIGID`, etc.). |
+| `meld` | `bool` | `false` | Only places blocks where terrain already exists — "melding" the structure into the landscape. Very performance-intensive. |
+| `carvingSupport` | `CarvingMode` | `SURFACE_ONLY` | Controls whether the object can appear on the surface, inside carvings, or both. |
+
+#### Block Find & Replace
+
+You can rewrite specific blocks inside an object at placement time using the `edit` array:
+
+```json
+"edit": [
+  {
+    "find": "oak_planks",
+    "replace": [
+      { "block": "dark_oak_planks", "weight": 3 },
+      { "block": "spruce_planks",    "weight": 1 }
+    ]
+  }
+]
+```
+
+This lets a single `.iob` file serve multiple biome themes without duplicating the file.
+
+#### Coordinate Warping
+
+The `warp` property applies a noise generator to the placement footprint, making rectangular schematics wave like a flag and producing more organic placement:
+
+```json
+"warp": {
+  "style": "SIMPLEX",
+  "zoom": 0.5,
+  "multiplier": 4
+}
+```
+
+---
+
+## Jigsaw Structures
+
+Jigsaw structures let you build large, varied constructions — villages, dungeons, cave systems, cities — from a library of reusable **pieces** that snap together at defined **connectors**. At generation time Iris assembles a new structure layout from the available pieces according to depth and pool rules, so no two generated structures are identical.
+
+The system uses three file types, all JSON:
+
+```
+packs/<packname>/jigsaw-pieces/<name>.json
+packs/<packname>/jigsaw-pools/<name>.json
+packs/<packname>/jigsaw-structures/<name>.json
+```
+
+### Jigsaw Pieces
+
+A **piece** (`IrisJigsawPiece`) represents one tile of a structure — a room, a corridor segment, a house, a road section. Each piece references exactly one `.iob` object file and declares one or more **connectors** that define where other pieces may attach.
+
+```json
+{
+  "object": "village/house_small",
+  "connectors": [
+    {
+      "name": "door",
+      "targetName": "*",
+      "position": { "x": 0, "y": 1, "z": -1 },
+      "direction": "NORTH",
+      "rotateConnector": true,
+      "pools": ["village_roads"]
+    },
+    {
+      "name": "window",
+      "targetName": "window",
+      "position": { "x": 3, "y": 2, "z": 2 },
+      "direction": "EAST",
+      "rotateConnector": false,
+      "pools": ["village_decoration"]
+    }
+  ]
+}
+```
+
+#### Connector Properties
+
+| Property | Description |
+|---|---|
+| `name` | An arbitrary label for this connector. Used by other connectors' `targetName` to selectively connect. |
+| `targetName` | Which connector names on the next piece are eligible to link to this one. `*` matches any connector. |
+| `position` | Relative block position within the piece where the connection point sits. |
+| `direction` | Which way this connector "opens". The attached piece is placed so its matching connector faces the opposite direction. |
+| `rotateConnector` | If `true`, the connecting piece is rotated to align its facing direction with this connector's direction. |
+| `pools` | List of jigsaw pool load keys. Iris picks a random eligible piece from one of these pools to attach here. |
+| `innerConnector` | Set `true` to allow the attached piece's bounding box to overlap this piece — needed for features placed on top of a base piece, like lamp posts on a road tile. |
+
+A piece with exactly one connector is considered a **terminal piece** and will be preferentially chosen to cap off dead ends when `terminate: true` is set on the structure.
+
+### Jigsaw Pools
+
+A **pool** (`IrisJigsawPool`) is simply a named list of piece load keys. Connectors reference pools rather than individual pieces, keeping the system flexible:
+
+```json
+{
+  "pieces": [
+    "village/house_small",
+    "village/house_large",
+    "village/well"
+  ]
+}
+```
+
+### Jigsaw Structures
+
+A **structure** (`IrisJigsawStructure`) is the top-level assembly definition. It names the starting pieces and controls how deep the recursive placement can go:
+
+```json
+{
+  "pieces": ["village/town_center"],
+  "maxDepth": 7,
+  "terminate": true,
+  "terminatePool": "village_terminator"
+}
+```
+
+| Property | Description |
+|---|---|
+| `pieces` | The starting piece(s). Iris randomly picks one as the anchor. |
+| `maxDepth` | Maximum number of connector steps outward from the starting piece. Higher values produce larger structures but increase generation time. Range: `1–32`. |
+| `terminate` | If `true`, Iris attempts to cap every open connector with a piece from the terminal pool (or a single-connector piece from any valid pool) rather than leaving connectors open. |
+| `terminatePool` | Specific pool to draw terminator pieces from. If omitted, Iris searches eligible pools for single-connector pieces. |
+| `lockY` | Forces all pieces to place at a specific Y coordinate instead of following the heightmap. |
+| `overrideYRange` | An `IrisStyledRange` to pick Y placement from a noise-driven range rather than the terrain surface. |
+| `disableInitialRotation` | Prevents the starting piece from being randomly rotated. |
+
+### Placing Jigsaw Structures in a Dimension or Region
+
+Reference a jigsaw structure from a dimension's or region's `jigsawStructures` array:
+
+```json
+"jigsawStructures": [
+  {
+    "structure": "village",
+    "rarity": 80,
+    "salt": 12345,
+    "spacing": 32,
+    "separation": 8,
+    "spreadType": "LINEAR"
+  }
+]
+```
+
+| Property | Description |
+|---|---|
+| `structure` | Load key of the `IrisJigsawStructure` file. |
+| `rarity` | 1-in-X chance per generation attempt. Higher values = rarer. |
+| `salt` | Unique salt value that offsets placement grids so different structure types don't cluster at the same coordinates. |
+| `spacing` | Average chunk distance between two neighboring placement attempts. |
+| `separation` | Minimum chunk distance between two neighboring placement attempts. Must be ≤ `spacing`. |
+| `spreadType` | `LINEAR` (uniform random offset) or `TRIANGULAR` (weighted toward center of the grid cell). |
+
+<Tip>
+If you omit `spacing`, `separation`, and `salt`, Iris can calculate sensible defaults from your `rarity` value and the dimension's `jigsawStructureDivisor`. This is fine for quick prototyping, but explicit values give you more predictable world layouts.
+</Tip>
+
+---
+
+## Decorators
+
+Decorators are a lightweight system for placing single-block or stacked-block features — tall grass, flowers, cacti, kelp, mushrooms, vines — across the biome surface using noise-driven placement. They live inside biome files under the `decorators` array.
+
+```json
+"decorators": [
+  {
+    "palette": [
+      { "block": "poppy" },
+      { "block": "dandelion" },
+      { "block": "oxeye_daisy" }
+    ],
+    "chance": 0.08,
+    "stackMin": 1,
+    "stackMax": 1,
+    "style": {
+      "style": "IRIS",
+      "zoom": 3.0
+    },
+    "variance": {
+      "style": "STATIC",
+      "zoom": 1.0
+    },
+    "partOf": "NONE"
+  },
+  {
+    "palette": [{ "block": "bamboo" }],
+    "topPalette": [{ "block": "bamboo[leaves=large]" }],
+    "chance": 0.03,
+    "stackMin": 4,
+    "stackMax": 16,
+    "heightVariance": {
+      "style": "STATIC",
+      "zoom": 1.0
+    }
+  }
+]
+```
+
+<Tabs>
+  <Tab title="Flower Meadow">
+    ```json
+    {
+      "palette": [
+        { "block": "poppy",        "weight": 2 },
+        { "block": "dandelion",    "weight": 2 },
+        { "block": "cornflower",   "weight": 1 },
+        { "block": "azure_bluet",  "weight": 1 }
+      ],
+      "chance": 0.12,
+      "stackMin": 1,
+      "stackMax": 1,
+      "style": { "style": "IRIS",   "zoom": 4.0 },
+      "variance": { "style": "STATIC", "zoom": 1.0 }
+    }
+    ```
+  </Tab>
+  <Tab title="Kelp Column">
+    ```json
+    {
+      "palette": [{ "block": "kelp" }],
+      "chance": 0.18,
+      "stackMin": 2,
+      "stackMax": 12,
+      "heightVariance": { "style": "SIMPLEX", "zoom": 2.0 },
+      "partOf": "SEA_SURFACE"
+    }
+    ```
+  </Tab>
+  <Tab title="Cactus Patch">
+    ```json
+    {
+      "palette": [{ "block": "cactus" }],
+      "chance": 0.04,
+      "stackMin": 1,
+      "stackMax": 3,
+      "heightVariance": { "style": "STATIC", "zoom": 1.0 },
+      "whitelist": [{ "block": "sand" }]
+    }
+    ```
+  </Tab>
+</Tabs>
+
+The `whitelist` and `blacklist` arrays let you restrict which surface blocks a decorator can or cannot place on, which is essential for blocks like cactus that only sit on sand.
+
+---
+
+## Loot Tables
+
+Iris can fill any chest, barrel, or other storage container placed by an object with custom loot. Loot table files live at:
+
+```
+packs/<packname>/loot/<name>.json
+```
+
+### Loot Table Structure
+
+```json
+{
+  "name": "dungeon_chest",
+  "rarity": 1,
+  "minPicked": 3,
+  "maxPicked": 8,
+  "maxTries": 20,
+  "loot": [
+    {
+      "type": "ITEM",
+      "item": "diamond",
+      "minAmount": 1,
+      "maxAmount": 3,
+      "rarity": 20
+    },
+    {
+      "type": "ITEM",
+      "item": "iron_sword",
+      "minAmount": 1,
+      "maxAmount": 1,
+      "rarity": 5
+    }
+  ]
+}
+```
+
+| Property | Description |
+|---|---|
+| `rarity` | 1-in-X chance this table is chosen when multiple tables compete for a container. |
+| `minPicked` / `maxPicked` | Range of item stacks to attempt to place per open. |
+| `maxTries` | Upper limit on generation iterations to prevent infinite loops. |
+
+### Attaching Loot to an Object Placement
+
+Reference loot tables from an `IrisObjectPlacement`'s `loot` array:
+
+```json
+"loot": [
+  {
+    "name": "dungeon_chest",
+    "weight": 1,
+    "filter": ["chest"]
+  }
+]
+```
+
+The `filter` array controls which container block types this loot table targets. Leave it empty to apply the table to all storage containers in the object. Set `exact: true` on a filter entry to match specific block states (e.g. a trapped chest vs a normal chest).
+
+You can also reference vanilla Minecraft loot tables through the `vanillaLoot` array, using namespaced keys like `minecraft:chests/simple_dungeon`.
+
+### Dimension and Biome-Level Loot
+
+Both dimensions and biomes support a `loot` object (`IrisLootReference`) that attaches loot tables to all containers within that scope, not just those placed by specific objects. Object-level loot takes precedence unless you set `overrideGlobalLoot: false` on the placement.
+
+<Warning>
+If you define loot at both the biome level and the object placement level without setting `overrideGlobalLoot: true`, both tables can contribute to the same chest. Make sure this is intentional — accidental stacking can produce over-filled containers.
+</Warning>

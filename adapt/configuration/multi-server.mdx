@@ -1,0 +1,129 @@
+---
+title: "Multi-Server Adapt Setup with Redis and SQL"
+sidebarTitle: "Multi-Server"
+description: "Learn how to configure Adapt for multi-server networks using a shared MySQL/MariaDB database and Redis for real-time player data sync across all instances."
+---
+
+By default, Adapt stores player progression data as flat files on each individual server. For networks with multiple Minecraft instances — or for any setup where players might connect to different backend servers through a proxy — flat-file storage is insufficient because data does not transfer between servers. Adapt solves this with two complementary systems: SQL database storage for persistent data and Redis for real-time synchronization.
+
+---
+
+## SQL Database Storage
+
+Enabling SQL storage moves all player progression data out of flat files and into a centralized MySQL or MariaDB database. Every Adapt server instance on your network reads from and writes to the same database, ensuring player data is always current regardless of which server they log into.
+
+### Enabling SQL
+
+In `plugins/adapt/adapt/adapt.toml`, set:
+
+```toml
+useSql = true
+```
+
+### Configuring the `[sql]` Section
+
+Add or edit the `[sql]` block in the same file:
+
+```toml
+[sql]
+host = "localhost"
+port = 3306
+database = "adapt"
+username = "adapt"
+password = "password"
+poolSize = 10
+```
+
+| Field | Description |
+|---|---|
+| `host` | Hostname or IP address of your MySQL/MariaDB server. |
+| `port` | Port number. MySQL and MariaDB default to `3306`. |
+| `database` | The database name Adapt should use. Create this database before starting the server. |
+| `username` | Database user account for Adapt. Grant this user full permissions on the Adapt database. |
+| `password` | Password for the database user. |
+| `poolSize` | Number of concurrent database connections Adapt maintains. Increase for high-player-count servers. |
+
+<Note>
+Adapt supports MySQL and MariaDB. Create the target database and user before your first startup with `useSql = true`. Adapt will create the required tables automatically on first run.
+</Note>
+
+---
+
+## Redis — Real-Time Cross-Server Sync
+
+SQL storage ensures data is persisted correctly, but there is a brief window between when a player logs off one server and when their data is written to the database. If a player switches servers very quickly through a proxy, they could load slightly stale data. Redis solves this by providing an in-memory channel that syncs player data in real time across all connected server instances.
+
+### Enabling Redis
+
+In `adapt.toml`, set:
+
+```toml
+useRedis = true
+```
+
+### Configuring the `[redis]` Section
+
+```toml
+[redis]
+host = "localhost"
+port = 6379
+password = ""
+```
+
+| Field | Description |
+|---|---|
+| `host` | Hostname or IP of your Redis instance. |
+| `port` | Redis port. Default is `6379`. |
+| `password` | Redis authentication password. Leave empty (`""`) if your Redis instance has no password set. |
+
+Redis does not replace SQL — it works alongside it. SQL remains the source of truth for persistence; Redis handles the low-latency synchronization layer between server instances.
+
+---
+
+## Velocity Proxy Plugin
+
+For networks running a Velocity proxy, Adapt provides a companion Velocity plugin that ensures player data is correctly flushed to the database when a player switches between backend servers. Without it, a player's data may not be fully committed before Adapt begins loading it on the destination server.
+
+### Installation
+
+1. Locate the Velocity companion plugin JAR in the Adapt distribution (it is a separate file from the main Adapt server plugin).
+2. Copy the JAR into your Velocity proxy's `plugins/` folder.
+3. Start or restart Velocity to generate the companion plugin's config file, located at `plugins/adapt-velocity/config.toml`.
+4. Configure the Redis connection settings in `config.toml` to match your main Redis instance:
+
+```toml
+[redis]
+host = "localhost"
+port = 6379
+password = ""
+```
+
+5. Restart the Velocity proxy for the settings to take effect.
+
+With the Velocity plugin running, Adapt will flush a player's data to the database whenever they disconnect from a backend server — before the destination server loads their profile — guaranteeing consistent data across the switch.
+
+---
+
+## Recommended Network Setup
+
+Follow these steps in order for a reliable multi-server Adapt deployment:
+
+1. **Set up a shared MySQL or MariaDB database.** Create a dedicated database (e.g., `adapt`) and a user account with full permissions on that database. Make sure all backend servers can reach the database host on its port.
+
+2. **Enable SQL on all Adapt server instances.** In every backend server's `adapt.toml`, set `useSql = true` and configure the `[sql]` section to point at the same database host, database name, and credentials.
+
+3. **Set up a Redis instance.** A single Redis instance is sufficient for most networks. Note its host, port, and password.
+
+4. **Enable Redis on all Adapt server instances.** Set `useRedis = true` in every `adapt.toml` and configure the `[redis]` section with the shared Redis connection details.
+
+5. **Install the Velocity companion plugin on your proxy.** Configure it with the same Redis connection details and restart Velocity.
+
+6. **Start all backend servers.** Adapt will create the required SQL tables on first run. Verify in the server logs that the database connection is established successfully.
+
+<Warning>
+Do not mix flat-file storage and SQL storage across instances pointing at the same player base. All Adapt servers on a shared network must have `useSql = true` pointing to the same database. Running mixed storage configurations will result in data conflicts and lost progression.
+</Warning>
+
+<Tip>
+For very large networks, consider increasing `poolSize` in the `[sql]` section and setting up a Redis cluster for higher availability. Start with the defaults and tune based on observed database connection wait times.
+</Tip>

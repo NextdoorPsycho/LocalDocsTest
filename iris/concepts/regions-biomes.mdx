@@ -1,0 +1,346 @@
+---
+title: "Iris Regions and Biomes: World Composition Guide"
+sidebarTitle: "Regions & Biomes"
+description: "Understand how Iris regions group thematically related biomes and how biome layers, decorators, and objects define the local feel of your world."
+---
+
+Iris worlds are built from a strict three-tier hierarchy: a **Dimension** contains a set of **Regions**, and each Region contains a set of **Biomes**. Regions handle macro-level geography — they are the big brushstrokes that decide whether a given patch of land is a jungle continent, an arctic archipelago, or a volcanic wasteland. Biomes handle local feel — the exact block palette underfoot, the flowers in the grass, and the ruins buried in the hillside.
+
+## The Hierarchy at a Glance
+
+```
+Dimension
+ └── Region (temperate, arctic, desert …)
+      ├── Land Biomes   (plains, forest, hills …)
+      ├── Sea Biomes    (ocean, deep_ocean …)
+      ├── Shore Biomes  (beach, gravel_shore …)
+      └── Cave Biomes   (limestone_cave, glowstone_cave …)
+```
+
+The Dimension's region placement noise selects a region for each coordinate. Within that region, Iris then selects the specific biome type (land, sea, shore, or cave) using the region's own biome zoom and placement noise.
+
+---
+
+## Regions
+
+Region files live at:
+
+```
+packs/<packname>/regions/<name>.json
+```
+
+### Core Biome Lists
+
+A region declares which biomes belong to each category. Only root-level (non-child) biomes should appear here; child biomes are referenced from within their parent biome's `children` list.
+
+```json
+"landBiomes":  ["plains", "forest", "hills"],
+"seaBiomes":   ["ocean", "deep_ocean"],
+"shoreBiomes": ["beach"],
+"caveBiomes":  ["limestone_cave"]
+```
+
+| Field | Purpose |
+|---|---|
+| `landBiomes` | Biomes placed on dry, above-sea-level terrain |
+| `seaBiomes` | Biomes placed in ocean or lake areas |
+| `shoreBiomes` | Biomes placed at the interface between land and sea |
+| `caveBiomes` | Biomes placed underground inside cave systems |
+
+### Biome Zoom
+
+Each biome category has its own independent zoom multiplier at the region level:
+
+```json
+"landBiomeZoom":  1.0,
+"seaBiomeZoom":   1.0,
+"shoreBiomeZoom": 1.0,
+"caveBiomeZoom":  1.0
+```
+
+Higher values produce larger biomes within this region; lower values fragment them. These stack multiplicatively with the dimension-wide `biomeZoom`.
+
+### Rarity
+
+```json
+"rarity": 1
+```
+
+Controls how frequently this region appears relative to other regions in the same dimension. A region with `rarity: 1` is the most common; higher integer values make the region rarer. The engine maps rarity inversely — the higher the number, the less often the region is chosen.
+
+### Shore Height
+
+The coast transitions from sea to land over a variable-height strip controlled by three properties:
+
+```json
+"shoreHeightMin":  1.2,
+"shoreHeightMax":  3.2,
+"shoreHeightZoom": 3.14
+```
+
+The engine samples a CNG noise function at each shoreline coordinate to pick a height between `shoreHeightMin` and `shoreHeightMax`, with `shoreHeightZoom` controlling the frequency of variation. Larger zoom values create long, sweeping beach flats; smaller values produce a jagged, cliff-like coastline.
+
+### Rivers and Lakes
+
+River and lake generation are configured per-region through two generator styles:
+
+```json
+"riverStyle": {
+  "style": "VASCULAR_THIN",
+  "zoom": 7.77
+},
+"lakeStyle": {
+  "style": "CELLULAR_IRIS_THICK",
+  "zoom": 1.0
+}
+```
+
+Fine-grained river and lake behavior (enable/disable, fluid type, bank height) is configured through the `fluidBodies` object inside the region.
+
+### Region Objects and Spawners
+
+Regions support their own `objects` list (see [Objects & Structures](/iris/concepts/objects-structures)) and `entitySpawners` list, both of which apply to the entire region regardless of which biome is active within it.
+
+### Simple Region Example
+
+```json
+{
+  "name": "Temperate",
+  "rarity": 1,
+  "landBiomes": ["forest", "plains", "hills"],
+  "seaBiomes":  ["ocean"],
+  "shoreBiomes": ["beach"],
+  "caveBiomes":  ["dirt_cave"],
+  "landBiomeZoom": 1.2,
+  "seaBiomeZoom": 1.0,
+  "shoreBiomeZoom": 0.8,
+  "shoreHeightMin": 1.0,
+  "shoreHeightMax": 3.0,
+  "shoreHeightZoom": 4.0,
+  "riverStyle": {
+    "style": "VASCULAR_THIN",
+    "zoom": 7.77
+  }
+}
+```
+
+---
+
+## Biomes
+
+Biome files live at:
+
+```
+packs/<packname>/biomes/<name>.json
+```
+
+### Vanilla Derivative
+
+Every biome must declare a `derivative` — the vanilla Minecraft biome it borrows audio, particle, sky colour, and mob spawning data from. You can also set `vanillaDerivative` independently to control which vanilla biome Minecraft uses when deciding whether to place vanilla structures, without changing the visual appearance:
+
+```json
+"derivative": "FOREST",
+"vanillaDerivative": "FOREST"
+```
+
+### Block Palette Layers
+
+The `layers` array defines the column of blocks placed from the terrain surface downward. Each entry in the list is an `IrisBiomePaletteLayer` that specifies a `palette` of blocks, a `minHeight`/`maxHeight` thickness range, and an optional `style` noise for scattering variants within the palette.
+
+```json
+"layers": [
+  {
+    "palette": [{ "block": "grass_block" }],
+    "minHeight": 1,
+    "maxHeight": 1
+  },
+  {
+    "palette": [{ "block": "dirt" }],
+    "minHeight": 3,
+    "maxHeight": 5
+  }
+]
+```
+
+The engine fills any remaining depth below your last layer with the dimension's `rockPalette` (stone by default).
+
+<Tip>
+Use multiple palette entries with different `weight` values to scatter block variants naturally. For example, mixing `stone`, `andesite`, and `diorite` in a single layer palette creates naturally varied underground rock.
+</Tip>
+
+#### Sea Layers and Cave Ceiling Layers
+
+Biomes also support `seaLayers` (placed from the sea floor upward into the water column) and `caveCeilingLayers` (placed downward from the ceiling of cave openings), both using the same `IrisBiomePaletteLayer` format.
+
+#### Locked Layers (Mesa Mode)
+
+Setting `lockLayers: true` decouples the palette from the surface height and instead cycles the layer palette relative to a fixed world height, producing the striped cliff effect seen in badlands/mesa biomes.
+
+### Rarity
+
+```json
+"rarity": 1
+```
+
+Works the same as region rarity: higher integer values make the biome less common within its parent region's biome list.
+
+### Child Biomes
+
+Biomes can contain smaller variants of themselves through the `children` list:
+
+```json
+"children": ["old_growth_forest"],
+"childShrinkFactor": 1.5,
+"childStyle": {
+  "style": "CELLULAR_IRIS_DOUBLE",
+  "zoom": 1.0
+}
+```
+
+`childShrinkFactor` controls how much smaller the child biome is relative to the parent. Iris supports cyclic relationships (A → B → A) and will stop traversing after nine levels.
+
+### Generators (Terrain Height)
+
+The `generators` array links this biome to named generator files that define its terrain profile:
+
+```json
+"generators": [
+  {
+    "generator": "default",
+    "min": 0,
+    "max": 32
+  }
+]
+```
+
+Each entry references a file in `packs/<packname>/generators/<name>.json` and clamps the generator's contribution between `min` and `max` blocks relative to the fluid height. Negative ranges produce submerged terrain for ocean biomes.
+
+### Decorators
+
+Decorators scatter surface features — tall grass, flowers, cacti, kelp, bamboo — using a noise-driven placement system:
+
+```json
+"decorators": [
+  {
+    "palette": [
+      { "block": "grass" },
+      { "block": "tall_grass" }
+    ],
+    "chance": 0.15,
+    "stackMin": 1,
+    "stackMax": 2,
+    "style": {
+      "style": "STATIC",
+      "zoom": 1.0
+    }
+  }
+]
+```
+
+| Property | Meaning |
+|---|---|
+| `chance` | Probability (0–1) that a decorator places at a given surface coordinate. Evaluated 256 times per chunk. |
+| `stackMin` / `stackMax` | Minimum and maximum number of blocks to stack vertically (for kelp, bamboo, cactus, etc.). |
+| `style` | Noise style that decides where in the biome the decorator clusters. `STATIC` scatters randomly; `IRIS` creates wispy patches. |
+| `partOf` | Limits placement to a specific surface type such as `SHORE_LINE` or `SEA_SURFACE`. |
+
+### Objects
+
+The `objects` array instructs Iris to place `.iob` schematic files in the biome. See [Objects & Structures](/iris/concepts/objects-structures) for full detail.
+
+### Entity Spawners
+
+```json
+"entitySpawners": ["forest_animals", "forest_hostiles"]
+```
+
+References spawner files in `packs/<packname>/spawners/`. Iris continually replenishes these mobs over time, mirroring vanilla spawn mechanics.
+
+### Carving Biome
+
+```json
+"carvingBiome": "forest_cave"
+```
+
+When Iris carves a cave through this biome, it can swap the active biome to a different one — giving cave floors a distinct block palette and decoration set without needing to rely solely on the `caveBiomes` list.
+
+---
+
+## Simple Biome Example
+
+<Tabs>
+  <Tab title="Land Biome">
+    ```json
+    {
+      "name": "Forest",
+      "derivative": "FOREST",
+      "rarity": 1,
+      "layers": [
+        {
+          "palette": [{ "block": "grass_block" }],
+          "minHeight": 1,
+          "maxHeight": 1
+        },
+        {
+          "palette": [
+            { "block": "dirt", "weight": 3 },
+            { "block": "coarse_dirt", "weight": 1 }
+          ],
+          "minHeight": 2,
+          "maxHeight": 4
+        }
+      ],
+      "decorators": [
+        {
+          "palette": [{ "block": "grass" }],
+          "chance": 0.3,
+          "stackMin": 1,
+          "stackMax": 1
+        }
+      ],
+      "generators": [
+        {
+          "generator": "default",
+          "min": 0,
+          "max": 28
+        }
+      ]
+    }
+    ```
+  </Tab>
+  <Tab title="Sea Biome">
+    ```json
+    {
+      "name": "Ocean",
+      "derivative": "OCEAN",
+      "rarity": 1,
+      "layers": [
+        {
+          "palette": [{ "block": "sand" }],
+          "minHeight": 2,
+          "maxHeight": 3
+        },
+        {
+          "palette": [{ "block": "sandstone" }],
+          "minHeight": 1,
+          "maxHeight": 2
+        }
+      ],
+      "seaLayers": [
+        {
+          "palette": [{ "block": "seagrass" }],
+          "minHeight": 0,
+          "maxHeight": 1
+        }
+      ],
+      "generators": [
+        {
+          "generator": "ocean_floor",
+          "min": -28,
+          "max": -4
+        }
+      ]
+    }
+    ```
+  </Tab>
+</Tabs>

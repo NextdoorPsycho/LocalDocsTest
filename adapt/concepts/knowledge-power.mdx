@@ -1,0 +1,115 @@
+---
+title: "Adapt Knowledge and Power: The Progression Economy"
+sidebarTitle: "Knowledge & Power"
+description: "Learn how Adapt's Knowledge currency and Power cap work together to create a meaningful, specialization-driven progression economy for your server."
+---
+
+Adapt's progression economy rests on two complementary resources: **Knowledge** and **Power**. Knowledge is the currency you spend to unlock and upgrade Adaptations. Power is the budget that determines how many Adaptations you can have active simultaneously. Together they create a system where choices matter — you can't have everything at once, so you build toward the playstyle that suits you.
+
+---
+
+## Knowledge
+
+### What Is Knowledge?
+
+Knowledge is a per-player currency that you spend in the Skills GUI to learn new Adaptations and level up existing ones. It is entirely separate from regular Minecraft XP and from skill XP. You can be at a high skill level with low Knowledge, or accumulate a lot of Knowledge before you decide what to spend it on.
+
+### Earning Knowledge
+
+You earn Knowledge passively through normal gameplay, the same way you earn skill XP. Using a skill-relevant action grants a small amount of Knowledge alongside the skill XP. You don't need to do anything special — it accumulates in the background as you play.
+
+**Knowledge Orbs** are a second source. Administrators can give players Knowledge Orb items using the command:
+
+```
+/adapt knowledge <skill> [amount] [player]
+```
+
+A Knowledge Orb is a physical item that appears in the player's inventory. When the player uses it, they receive the specified amount of Knowledge for the specified skill. Orbs can be created for:
+
+- A specific named skill (e.g., `Pickaxe`)
+- All skills at once
+- A random skill
+
+Knowledge Orbs are useful for events, starter kits, rank rewards, or any situation where you want to give players a head start in a particular area.
+
+### Spending Knowledge
+
+To spend Knowledge, open the Skills GUI (right-click a Bookshelf), navigate to a skill, and click an Adaptation you want to learn or upgrade. The GUI shows the Knowledge cost before you commit. Click to confirm, and the Knowledge is deducted from your balance.
+
+### Knowledge Costs
+
+Each Adaptation has three configurable cost values that control how its price scales across levels:
+
+| Config key | What it controls |
+|---|---|
+| `baseCost` | Base cost multiplier for this Adaptation |
+| `initialCost` | Flat Knowledge cost for the first level |
+| `costFactor` | How much the cost grows with each additional level |
+
+These values live in each Adaptation's `.toml` config file under `plugins/adapt/adapt/adaptations/`.
+
+### Refunds on Unlearn
+
+If you decide to reorganize your Adaptations, you can unlearn any non-permanent one from the GUI. By default, unlearning **refunds the full Knowledge cost**, so you can freely redistribute your spending without losing progress.
+
+<Warning>
+  If your server has `hardcoreNoRefunds: true` set in `adapt.toml`, Knowledge is **not** refunded when you unlearn an Adaptation. Ask your server admin whether this mode is active before spending Knowledge.
+</Warning>
+
+---
+
+## Power
+
+### What Is Power?
+
+Power is a finite resource that limits how many Adaptations you can have active at the same time. Think of it as the carrying capacity for your build — you have a budget, each Adaptation costs some of that budget, and when you're at the cap you need to remove something before adding something new.
+
+This is Adapt's primary balancing mechanism. Without a Power cap, players would eventually unlock every Adaptation and the system would lose all meaning. With it, every choice to learn an Adaptation is also a choice about what you're giving up.
+
+### How Power Is Gained
+
+Your maximum Power grows as you level up your skills. The formula is:
+
+```
+powerContribution = powerPerLevel × skillLevel
+totalPower = sum of powerContribution across all 22 skills
+```
+
+The `powerPerLevel` value (default: **0.65**) is set in `adapt.toml`. Raising it makes Power easier to accumulate; lowering it tightens the economy and forces harder choices.
+
+Because every skill contributes to your Power pool, playing broadly — leveling many different skills — gives you a larger overall Power budget than focusing on a single skill.
+
+### How Power Is Spent
+
+Each Adaptation costs a fixed amount of Power to keep active. The cost is proportional to how powerful the Adaptation is. High-impact abilities (like `PickaxeVeinminer` or `TragoulGlobe`) consume more Power than minor quality-of-life abilities.
+
+When you learn an Adaptation, its Power cost is immediately deducted from your available Power. If you don't have enough free Power, you must unlearn another Adaptation first to make room.
+
+### Tracking Power
+
+You can see your current Power usage and maximum at any time in the Skills GUI. Two values are tracked per player:
+
+| Placeholder | What it shows |
+|---|---|
+| `%adapt_player_availablepower%` | Your current unspent Power |
+| `%adapt_player_usedpower%` | Power currently consumed by active Adaptations |
+
+<Tip>
+  If you use PlaceholderAPI with a scoreboard or HUD plugin, you can display a player's Power usage live on screen using these placeholders.
+</Tip>
+
+---
+
+## Wisdom
+
+Adapt also tracks a secondary stat called **Wisdom** per player. Wisdom is a holistic measure of overall engagement with the Adapt system — it grows as you level skills, learn Adaptations, and participate in the broader progression loop. While Wisdom does not currently gate any specific content, it is tracked and accessible for use in server customizations and may be referenced by future Adaptations or server-side scripts.
+
+---
+
+## Economy Summary
+
+| Resource | Earned by | Spent on | Refunded? |
+|---|---|---|---|
+| **Knowledge** | Playing naturally; Knowledge Orb items | Learning and leveling Adaptations | Yes, unless `hardcoreNoRefunds` is true |
+| **Power** | Leveling up skills (all 22) | Keeping Adaptations active | Instantly freed when an Adaptation is unlearned |
+| **Skill XP** | Performing skill-relevant actions | Leveling up the skill | Not applicable |

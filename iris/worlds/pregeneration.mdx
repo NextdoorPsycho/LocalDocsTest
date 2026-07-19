@@ -1,0 +1,218 @@
+---
+title: "Pregenerating Iris Worlds: Standard, Lazy, and Turbo"
+sidebarTitle: "Pregeneration"
+description: "Pregenerate Iris worlds with Standard, Lazy, or Turbo modes. Includes the Chunk Updater and performance tuning tips."
+---
+
+Pregeneration lets you generate world chunks ahead of players ever visiting them, eliminating in-game lag spikes caused by on-demand generation. Iris ships three distinct pregeneration modes — **Standard**, **Lazy**, and **Turbo** — each designed for a different situation. There is also a **Chunk Updater** for refreshing already-generated chunks after you change a dimension pack. Choose the mode that best fits your server load and time constraints.
+
+---
+
+## Choosing the right mode
+
+| Mode | Speed | CPU impact | Survives restart | Best for |
+|------|-------|------------|-----------------|----------|
+| Standard | Medium–high | Medium | No (progress lost) | One-off pregenerations on a quiet server |
+| Lazy | Low–medium | Low | ✅ (via `lazygen.json`) | Continuous background generation on live servers |
+| Turbo | Maximum | Very high | Partial (`turbogen.json`) | Offline or dedicated pregen servers |
+
+<Tip>
+Run pregeneration during off-peak hours or on a dedicated staging server, then copy the world folder to production. This keeps your live server responsive.
+</Tip>
+
+---
+
+## Standard Pregen
+
+Standard pregen generates a square region of chunks at a steady pace. It shows an optional GUI overlay so you can watch progress in real time.
+
+### Starting a pregen
+
+```
+/iris pregen start <radius> <world> [center] [gui]
+```
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `radius` | ✅ | Radius in **blocks** from the center point. Minimum effective value is `1024`. |
+| `world` | ✅ | The Iris world to pregenerate. |
+| `center` | ❌ | `x,z` coordinate of the center. Use `me` for your current position. Defaults to `0,0`. |
+| `gui` | ❌ | Show the Iris pregen GUI overlay. Defaults to `true` (requires server-side GUI support). |
+
+```bash
+# Pregenerate a 10,000-block radius around origin
+/iris pregen start 10000 MyWorld
+
+# Centre on a specific coordinate without the GUI
+/iris pregen start 5000 MyWorld 256,256 false
+```
+
+<Note>
+The radius is enforced to a minimum of 1024 blocks internally. Providing a smaller value will be silently raised to 1024.
+</Note>
+
+### Pausing and resuming
+
+```
+/iris pregen pause
+```
+
+Toggles the active pregen task between paused and running states. Run the same command again to resume. The current position is preserved while paused.
+
+### Stopping
+
+```
+/iris pregen stop
+```
+
+Stops the active pregen task and finalises any open MCA region files. Progress up to the stop point is saved to disk; you cannot resume a stopped Standard pregen.
+
+<Warning>
+Standard pregen does **not** persist across server restarts. If the server stops mid-pregen, progress is lost. Use Lazy or Turbo pregen if restart resilience matters.
+</Warning>
+
+---
+
+## Lazy Pregen
+
+Lazy pregen runs in the background at a configurable **chunks-per-minute** rate, making it safe to run on a live server alongside real players. Its state is written to `lazygen.json` inside the world folder, so it automatically resumes after a server restart.
+
+### Starting lazy pregen
+
+```
+/iris dev lazypregen start <radius> <world> [cpm] [silent]
+```
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `radius` | ✅ | Radius in blocks. |
+| `world` | ✅ | Target world name. |
+| `cpm` | ❌ | Chunks per minute cap. Defaults to `999999999` (effectively unlimited). Lower this to reduce server load. |
+| `silent` | ❌ | Suppress progress messages. Defaults to `false`. |
+
+```bash
+# Gentle background pregen capped at 200 chunks/min
+/iris dev lazypregen start 20000 MyWorld 200
+
+# Silent unlimited lazy pregen
+/iris dev lazypregen start 10000 MyWorld 999999999 true
+```
+
+<Tip>
+A `cpm` value between `100` and `500` is a comfortable range for live servers. Monitor TPS with your preferred tool and adjust accordingly.
+</Tip>
+
+### Stopping lazy pregen
+
+```
+/iris dev lazypregen stop <world>
+```
+
+Shuts down the lazy pregen instance for the named world and removes `lazygen.json`, so it won't restart automatically.
+
+### Pausing lazy pregen
+
+```
+/iris dev lazypregen pause <world>
+```
+
+Toggles the lazy pregen task for the given world. The `lazygen.json` state file is kept, so the task can be resumed or will continue after a restart.
+
+---
+
+## Turbo Pregen
+
+Turbo pregen throws every available resource at chunk generation for maximum throughput. Expect very high CPU usage. Like Lazy pregen, it writes a `turbogen.json` state file that allows it to resume after a restart.
+
+<Warning>
+Turbo pregen is **not recommended on live servers**. The aggressive thread usage will negatively impact gameplay. Use it on a dedicated pregen instance or during scheduled maintenance windows.
+</Warning>
+
+### Starting turbo pregen
+
+```
+/iris dev turbopregen start <radius> <world>
+```
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `radius` | ✅ | Radius in blocks. |
+| `world` | ✅ | Target world name. |
+
+```bash
+/iris dev turbopregen start 25000 MyWorld
+```
+
+### Stopping turbo pregen
+
+```
+/iris dev turbopregen stop <world>
+```
+
+Stops the turbo pregen instance for the given world and removes `turbogen.json`.
+
+### Pausing turbo pregen
+
+```
+/iris dev turbopregen pause <world>
+```
+
+Toggles the turbo pregen task. If turbo pregen was previously stopped but `turbogen.json` still exists, this command will reload the generator and resume from where it left off.
+
+---
+
+## Chunk Updater
+
+The Chunk Updater re-generates existing chunks in a world using the current version of its dimension pack. Use this after making significant changes to a pack — such as adding new biomes or objects — to bring already-generated areas up to date.
+
+<Warning>
+The Chunk Updater **overwrites existing terrain**. Any player-built structures, placed blocks, or changes in the affected chunks will be lost. Back up the world before running.
+</Warning>
+
+### Starting the updater
+
+```
+/iris updater start <world>
+```
+
+Scans all existing chunks in the world and queues them for regeneration. Progress is reported to the console.
+
+### Pausing the updater
+
+```
+/iris updater pause
+```
+
+Pauses or resumes the active updater task.
+
+### Stopping the updater
+
+```
+/iris updater stop
+```
+
+Stops the updater. Chunks already processed retain their updated state; unprocessed chunks are left as-is.
+
+---
+
+## Performance settings (`settings.json`)
+
+Iris exposes several pregen-related knobs in `plugins/Iris/settings.json` under the `[pregen]` section:
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `useCacheByDefault` | `true` | Enables chunk caching during pregen to avoid redundant computation. |
+| `useHighPriority` | `false` | Elevates pregen threads to high OS priority. Can improve speed but may starve other processes. |
+| `maxConcurrency` | *auto* | Maximum number of concurrent chunk generation threads. Defaults to the number of logical CPU cores. |
+
+```json
+{
+  "pregen": {
+    "useCacheByDefault": true,
+    "useHighPriority": false,
+    "maxConcurrency": 8
+  }
+}
+```
+
+After editing `settings.json`, run `/iris reload` for the changes to take effect.

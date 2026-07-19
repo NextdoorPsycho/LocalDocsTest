@@ -1,0 +1,113 @@
+---
+title: "Skills and Adaptations: How the Adapt System Works"
+sidebarTitle: "Skills & Adaptations"
+description: "Understand Adapt's 22 skill lines, how XP is earned, how Adaptations are unlocked and leveled, and how to manage skill access with permissions."
+---
+
+At the heart of Adapt are two interrelated systems: **Skills** and **Adaptations**. Skills are the 22 thematic progression tracks that measure what kind of player you are. Adaptations are the passive abilities that live inside those skills and make your character better at what you already enjoy doing. This page explains how both systems work and how they fit together.
+
+## Skills
+
+Adapt ships with 22 skill lines. Each skill covers a specific area of Minecraft gameplay and tracks its own independent XP total. Leveling up in Pickaxe does nothing for your Swords level — progress in one skill comes entirely from actions relevant to that skill.
+
+### The 22 Skills
+
+| Skill | Theme | Sample XP-earning actions |
+|---|---|---|
+| **Agility** | Movement | Sprinting, jumping, parkour |
+| **Architect** | Building | Placing blocks, using note block elevators |
+| **Axes** | Combat / Gathering | Chopping trees, fighting with an axe |
+| **Blocking** | Defense | Taking hits on a shield, wearing armor |
+| **Brewing** | Crafting | Brewing potions |
+| **Chronos** | Time / Magic | Using time-related Adaptation mechanics |
+| **Crafting** | Crafting | Crafting any item at a crafting table |
+| **Discovery** | Exploration | Visiting new biomes, discovering mobs and foods |
+| **Enchanting** | Magic | Using an enchanting table, applying books |
+| **Excavation** | Gathering | Shoveling dirt, sand, gravel, clay |
+| **Herbalism** | Gathering | Harvesting crops, breaking grass and flowers |
+| **Hunter** | Combat | Fighting mobs, taking damage |
+| **Nether** | Combat / Survival | Fighting in or surviving the Nether |
+| **Pickaxe** | Gathering | Mining stone, ores, and hard blocks |
+| **Ranged** | Combat | Shooting bows and crossbows |
+| **Rift** | Magic | Using ender pearls, eyes of ender |
+| **Seaborne** | Exploration | Swimming, fishing, exploring oceans |
+| **Stealth** | Utility | Sneaking, moving quietly |
+| **Swords** | Combat | Fighting mobs and players with a sword |
+| **Taming** | Utility | Taming and working with pets |
+| **TragOul** | Magic | Melee combat focused on life-steal and AoE |
+| **Unarmed** | Combat | Fighting bare-handed |
+
+### How XP is Earned
+
+You earn XP in a skill by performing the actions associated with it during normal gameplay. There is no dedicated "training" mechanic — just play the game and your relevant skills rise naturally.
+
+Adapt's **Farm Prevention** system applies diminishing returns when you repeat the same action quickly. If you spam-mine the same ore type or spam-craft the same recipe, XP gains shrink rapidly. Pressure decays over time (configurable), so the best approach is varied, natural play. See the [Progression](/adapt/concepts/progression) page for details.
+
+### Maximum Skill Level
+
+The `experienceMaxLevel` setting in `adapt.toml` (default: **1000**) caps how high any skill can go. Skills cannot award XP beyond this cap.
+
+---
+
+## Adaptations
+
+An Adaptation is a passive ability that is always active once you learn it (subject to your Power budget). Adaptations live inside a specific skill — you must reach the required level in that skill before you can learn the Adaptation.
+
+### Learning an Adaptation
+
+1. Open the Skills GUI (right-click a Bookshelf).
+2. Click the skill that contains the Adaptation you want.
+3. If you meet the level requirement and have enough **Knowledge**, click the Adaptation to learn it.
+4. The Adaptation activates immediately and costs **Power** to keep active.
+
+<Note>
+  You need both the correct **skill level** and enough **Knowledge** currency to learn an Adaptation. Reaching the level requirement does not automatically grant the Adaptation.
+</Note>
+
+### Adaptation Levels
+
+Most Adaptations are not binary — they can be leveled up multiple times (up to their `maxLevel`). Each additional level costs more Knowledge but makes the Adaptation more effective. For example, a level 3 `PickaxeVeinminer` breaks a larger radius than level 1.
+
+### Permanent Adaptations
+
+Some Adaptations are marked as **permanent**: once learned, they cannot be unlearned. Recipe-unlocking Adaptations (such as `HerbalismCraftableCobweb` or `BlockingChainArmorer`) are typically permanent because they only add crafting recipes rather than ongoing effects.
+
+### Unlearning Adaptations
+
+For non-permanent Adaptations, you can unlearn (deactivate) them from the GUI at any time. Unless your server has enabled **hardcore mode** (`hardcoreNoRefunds: true` in `adapt.toml`), unlearning returns the full Knowledge cost. This lets you freely reorganize your build without permanent penalty.
+
+### Adaptation Conflicts
+
+Some Adaptations are mutually exclusive with others. For example, equipping a stealth-focused Adaptation might conflict with a heavy-armor defensive one. Conflicting Adaptations are configured in the `adaptationUsageConflicts` map in `adapt.toml`. When a conflict exists, learning one Adaptation automatically prevents the conflicting one from being active at the same time.
+
+---
+
+## Blacklisting Skills and Adaptations
+
+Server administrators can restrict access to specific skills or Adaptations using permission nodes.
+
+### Permission-Based Blacklisting
+
+Assign the following permission to a player or group to hide the corresponding skill from their GUI:
+
+```
+adapt.blacklist.<skillname>
+```
+
+Replace `<skillname>` with the lowercase skill name. Examples:
+
+```
+adapt.blacklist.rift
+adapt.blacklist.tragoule
+adapt.blacklist.chronos
+```
+
+Players with this permission will not see the skill in their GUI and cannot earn XP in it or learn any of its Adaptations.
+
+<Tip>
+  Individual Adaptations can also be disabled server-wide by setting `enabled: false` in the Adaptation's own `.toml` config file under `plugins/adapt/adapt/adaptations/`. This applies to all players regardless of permissions.
+</Tip>
+
+### Disabling Entire Skills
+
+To disable a skill for all players (not just specific ones), set `enabled: false` in the skill's config file under `plugins/adapt/adapt/skills/`. The skill will not appear in any player's GUI.

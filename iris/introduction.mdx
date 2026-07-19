@@ -1,0 +1,62 @@
+---
+title: "Iris: Advanced World Generation for Minecraft Servers"
+sidebarTitle: "Introduction"
+description: "Iris is a JSON-driven world generation engine for Paper and Spigot that replaces Minecraft's default terrain with fully custom dimensions."
+---
+
+Iris is a world generation plugin for Minecraft Paper and Spigot servers that completely replaces the default terrain engine with a flexible, JSON-driven system. Instead of the standard overworld, you can run fully custom dimensions — each with their own biomes, structures, cave systems, surface decorations, and world height profiles — all defined in portable dimension packs that you can download, share, or author yourself.
+
+## What Iris Does
+
+When you install Iris, your server gains the ability to create and host multiple custom worlds simultaneously. Each world is powered by a **dimension pack**: a collection of JSON files that describe every aspect of how that world generates. You choose which pack to use when you create a world, and Iris handles all the generation automatically from that point on.
+
+From a player's perspective, an Iris world can look and feel radically different from the vanilla overworld — a Mars-like alien landscape, a reimagined high-fantasy overworld, or a flat creative build space. From a server operator's perspective, you control every detail through configuration files without writing a single line of Java.
+
+## Key Capabilities
+
+<CardGroup cols={2}>
+  <Card title="Custom Dimensions" icon="earth-americas">
+    Create multiple worlds with completely independent biomes, terrain shapes, cave systems, and structure sets — all running side by side on the same server.
+  </Card>
+  <Card title="Rich Noise Engine" icon="wave-square">
+    Choose from over 50 noise styles — including Simplex, Perlin, Clover, Cellular, and many interpolated variants — to sculpt terrain with fine-grained control.
+  </Card>
+  <Card title="Pre-Built Dimension Packs" icon="box-open">
+    Download ready-to-use packs (overworld, vanilla, flat, mars, newhorizons, theend, redstone, example) with a single in-game command. No manual file management required.
+  </Card>
+  <Card title="Iris Studio" icon="pencil">
+    A live-editing mode that lets you modify dimension pack JSON files and see changes applied in real time inside a running Minecraft world — no restarts needed.
+  </Card>
+  <Card title="Pregeneration" icon="map">
+    Pre-generate a radius of chunks ahead of player exploration to eliminate lag spikes on busy servers. Pause and resume pregen jobs at any time.
+  </Card>
+  <Card title="Automatic Server Configuration" icon="gear">
+    Iris automatically adjusts Spigot and Paper watchdog timeout settings on startup so that world generation never triggers false server-hang warnings.
+  </Card>
+</CardGroup>
+
+## Supported Environments
+
+<Note>
+  Iris requires **Java 21** and a **Paper** or **Spigot** server. Other server forks based on these (such as Purpur) generally work but are not officially tested.
+</Note>
+
+| Component | Requirement |
+|-----------|-------------|
+| Java | 21 or newer |
+| Server software | Paper or Spigot |
+| Minecraft versions | 1.20.1, 1.20.2, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 |
+
+## Where to Get Iris
+
+- **SpigotMC** (paid release): [spigotmc.org](https://www.spigotmc.org/) — search for "Iris World Generator"
+- **GitHub** (source code): [github.com/VolmitSoftware/Iris](https://github.com/VolmitSoftware/Iris)
+- **Discord** (support): [discord.gg/3xxPTpT](https://discord.gg/3xxPTpT)
+
+## Next Steps
+
+Ready to get Iris running on your server?
+
+<Card title="Install Iris" icon="download" href="/iris/installation">
+  Follow the step-by-step installation guide to add Iris to your Paper or Spigot server.
+</Card>

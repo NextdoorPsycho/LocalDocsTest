@@ -1,0 +1,176 @@
+---
+title: "Iris Plugin Integrations: WorldEdit, MythicMobs, and More"
+sidebarTitle: "Integrations"
+description: "Connect Iris with WorldEdit, MythicMobs, ItemsAdder, HMCLeaves, PlaceholderAPI, Multiverse, and other popular plugins."
+---
+
+Iris integrates with a wide range of popular server plugins through its `ExternalDataProvider` system. When a supported plugin is installed and enabled alongside Iris, its custom blocks, items, mobs, and data types become available inside your dimension packs — no extra configuration required. Iris detects each integration automatically at startup.
+
+---
+
+## ItemsAdder
+
+[ItemsAdder](https://www.spigotmc.org/resources/itemsadder.73355/) lets you add custom blocks and items to Minecraft using resource packs and namespaced identifiers.
+
+When ItemsAdder is installed, you can reference its custom block types anywhere Iris accepts a block ID — including biome block palettes, surface layers, cave floors, and object fill blocks. Use the full `namespace:block_id` format that ItemsAdder assigns to each custom block:
+
+```json
+{
+  "palette": [
+    { "block": "iablock:my_custom_ore", "weight": 5 },
+    { "block": "minecraft:stone", "weight": 95 }
+  ]
+}
+```
+
+Custom items from ItemsAdder can also appear in Iris loot tables, allowing generated chests to contain pack-specific items.
+
+---
+
+## MythicMobs
+
+[MythicMobs](https://www.spigotmc.org/resources/mythicmobs.5702/) provides a scriptable custom mob framework with unique AI, skills, and equipment.
+
+With MythicMobs installed, you can reference MythicMob mob type IDs in Iris entity configurations. Iris will spawn the specified MythicMob instead of a vanilla entity during world generation, ambient spawning, and scripted spawner events. Reference the mob by its MythicMobs internal name:
+
+```json
+{
+  "type": "MYTHIC:SkeletonKing",
+  "spawnWeight": 3
+}
+```
+
+This lets you populate biomes with custom bosses, elite mobs, or entirely custom creatures tied to the theme of your dimension pack.
+
+---
+
+## Mythic Crucible
+
+[Mythic Crucible](https://mythiccraft.io/index.php?resources/mythic-crucible.2/) is the companion plugin to MythicMobs that adds custom items with Mythic properties.
+
+Mythic Crucible items can be placed in Iris loot tables using their Crucible item IDs, making boss drops, treasure chest contents, and generated structures reward players with fully custom items.
+
+---
+
+## MMOItems
+
+[MMOItems](https://www.spigotmc.org/resources/mmoitems-premium.39267/) is a standalone custom item framework that supports stat-driven RPG equipment.
+
+MMOItems item type and ID combinations are supported in Iris loot table definitions. Generated chests, mob drops, and structure rewards can all yield MMOItems weapons, armour, and accessories.
+
+---
+
+## Nexo
+
+[Nexo](https://www.spigotmc.org/resources/nexo.112227/) is a modern custom content plugin supporting both custom blocks and items.
+
+Nexo custom blocks are recognised by Iris block palette entries using the `nexo:` namespace prefix. Custom items from Nexo are usable in loot tables with the same namespaced ID format.
+
+---
+
+## EcoItems
+
+[EcoItems](https://www.spigotmc.org/resources/ecoitems.84178/) provides a config-driven custom item system from the Eco plugin suite.
+
+EcoItems items are supported in Iris loot table entries and can appear in any generated chest or as entity drops in Iris worlds.
+
+---
+
+## ExecutableItems
+
+[ExecutableItems](https://www.spigotmc.org/resources/executableitems.77578/) allows items with custom click and interact scripts.
+
+ExecutableItems IDs can be placed in Iris loot tables so that generated structures reward players with items that trigger custom actions on use.
+
+---
+
+## HMCLeaves
+
+[HMCLeaves](https://www.spigotmc.org/resources/hmcleaves.108484/) adds custom leaf block types with distinct visual appearances and decay behaviour.
+
+When HMCLeaves is present, its custom leaf block IDs are available in Iris biome block palettes and surface layers, letting you build tree canopies that use the full HMCLeaves visual library without any custom object files.
+
+---
+
+## WorldEdit
+
+[WorldEdit](https://www.enginehub.org/worldedit/) is a server-side map editor. Iris integrates with it at two points.
+
+### Selection import
+
+Transfer your current WorldEdit selection directly into the Iris Object Editor wand:
+
+```
+/iris object we
+```
+
+This creates an Iris wand selection that matches the WorldEdit region exactly, ready for `/iris object save`. There is no need to re-mark corners.
+
+### CUI visualisation
+
+When `worldEditWandCUI` is `true` in `settings.json`, the WorldEdit client-side CUI overlay (if you have the WorldEdit mod installed on your client) renders the Iris wand selection using WorldEdit's visual highlights. Disable this if the two overlays conflict:
+
+```json
+{
+  "world": {
+    "worldEditWandCUI": false
+  }
+}
+```
+
+You can also batch-convert WorldEdit `.schem` schematic files to Iris `.iob` format using `/iris object convert` — see the [Object Editor guide](/iris/studio/object-editor) for details.
+
+---
+
+## Multiverse-Core
+
+[Multiverse-Core](https://www.spigotmc.org/resources/multiverse-core.390/) manages multiple worlds on a single server.
+
+Iris automatically registers every Iris-generated world with Multiverse-Core, setting the generator string to `Iris:<packname>` so that Multiverse loads the world correctly on restart. You do not need to manually add the generator to Multiverse's `worlds.yml`. Iris also keeps the Multiverse world config in sync when worlds are removed.
+
+---
+
+## PlaceholderAPI
+
+[PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) lets you expose dynamic data as text placeholders for scoreboards, chat, and other plugins.
+
+Iris registers a set of placeholders that expose information about the current world and biome. See the **API / Placeholders** reference page for the full list of available `%iris_*%` placeholders and what each returns.
+
+---
+
+## KGenerators
+
+[KGenerators](https://www.spigotmc.org/resources/kgenerators.87714/) provides a custom chunk generator API with its own block and feature types.
+
+KGenerators block IDs are supported in Iris block palettes through the external data provider system, allowing you to mix KGenerators' custom terrain features into Iris biome surface layers.
+
+---
+
+## CraftEngine
+
+[CraftEngine](https://github.com/Xiao-MoMi/craft-engine) is a high-performance custom block and furniture plugin built for Paper servers.
+
+CraftEngine custom blocks are accessible in Iris block palettes and surface configurations using the `craftengine:` namespace prefix. This lets you build biomes that incorporate CraftEngine's block library without writing any bridge code.
+
+---
+
+## Integration summary
+
+| Plugin | Custom Blocks | Custom Items | Custom Mobs | World Registration |
+|--------|:---:|:---:|:---:|:---:|
+| ItemsAdder | ✅ | ✅ | — | — |
+| Mythic Crucible | — | ✅ | — | — |
+| MythicMobs | — | — | ✅ | — |
+| MMOItems | — | ✅ | — | — |
+| Nexo | ✅ | ✅ | — | — |
+| EcoItems | — | ✅ | — | — |
+| ExecutableItems | — | ✅ | — | — |
+| HMCLeaves | ✅ | — | — | — |
+| WorldEdit | — | — | — | — |
+| Multiverse-Core | — | — | — | ✅ |
+| KGenerators | ✅ | — | — | — |
+| CraftEngine | ✅ | — | — | — |
+
+<Note>
+All integrations are optional and detected automatically. If a plugin is not installed, Iris silently skips its provider at startup. There is no configuration needed to enable or disable individual integrations.
+</Note>

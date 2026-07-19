@@ -1,0 +1,164 @@
+{
+  "projectType": "saas",
+  "projectName": "Volmit — Iris & Adapt",
+  "projectDescription": "Volmit Software produces two flagship Minecraft server plugins: Iris, an advanced JSON-driven world generation engine, and Adapt, a passive skills and abilities progression system.",
+  "theme": "maple",
+  "primaryColor": "#ffffff",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Iris",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "iris/introduction",
+              "iris/installation",
+              "iris/quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "iris/concepts/dimensions",
+              "iris/concepts/regions-biomes",
+              "iris/concepts/noise-system",
+              "iris/concepts/objects-structures"
+            ]
+          },
+          {
+            "group": "World Management",
+            "pages": [
+              "iris/worlds/creating-worlds",
+              "iris/worlds/pregeneration",
+              "iris/worlds/dimension-packs"
+            ]
+          },
+          {
+            "group": "Studio & Pack Creation",
+            "pages": [
+              "iris/studio/overview",
+              "iris/studio/vscode-integration",
+              "iris/studio/object-editor",
+              "iris/studio/jigsaw-editor"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "iris/configuration/settings",
+              "iris/configuration/performance",
+              "iris/configuration/integrations"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "iris/commands/overview",
+              "iris/commands/pregen",
+              "iris/commands/find",
+              "iris/commands/studio"
+            ]
+          },
+          {
+            "group": "Developer API",
+            "pages": [
+              "iris/api/toolbelt",
+              "iris/api/placeholders"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Adapt",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "adapt/introduction",
+              "adapt/installation",
+              "adapt/quickstart"
+            ]
+          },
+          {
+            "group": "Core Concepts",
+            "pages": [
+              "adapt/concepts/skills-adaptations",
+              "adapt/concepts/knowledge-power",
+              "adapt/concepts/progression"
+            ]
+          },
+          {
+            "group": "Skills Reference",
+            "pages": [
+              "adapt/skills/overview",
+              "adapt/skills/combat",
+              "adapt/skills/gathering",
+              "adapt/skills/utility"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "adapt/configuration/main-config",
+              "adapt/configuration/skills-adaptations",
+              "adapt/configuration/multi-server"
+            ]
+          },
+          {
+            "group": "Commands & Permissions",
+            "pages": [
+              "adapt/commands",
+              "adapt/permissions"
+            ]
+          },
+          {
+            "group": "Developer API",
+            "pages": [
+              "adapt/api/overview",
+              "adapt/api/placeholders"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Iris: JSON-driven custom world generation with 50+ noise styles",
+    "Iris: Pre-built dimension packs (overworld, mars, vanilla, and more)",
+    "Iris: In-game Studio mode with VSCode schema autocomplete",
+    "Iris: Bulk world pregeneration (standard, lazy, and turbo modes)",
+    "Iris: Modular Jigsaw structure editor",
+    "Iris: PlaceholderAPI integration for biome/region/terrain data",
+    "Iris: IrisToolbelt developer API for programmatic world control",
+    "Adapt: 22 skill lines with 110+ individual passive abilities (Adaptations)",
+    "Adapt: Knowledge & Power economy for unlocking and balancing abilities",
+    "Adapt: In-game GUI opened by right-clicking a bookshelf",
+    "Adapt: Live config hot-reload with operator diff notifications",
+    "Adapt: Anti-grind pressure system with diminishing XP returns",
+    "Adapt: Cross-server sync via Redis and Velocity proxy module",
+    "Adapt: 19 built-in language localizations",
+    "Adapt: Land protection plugin integrations (WorldGuard, GriefDefender, etc.)",
+    "Adapt: PlaceholderAPI support for all skill and adaptation stats"
+  ],
+  "publicApiSurface": [
+    "IrisToolbelt.isIrisWorld(World)",
+    "IrisToolbelt.access(World)",
+    "IrisToolbelt.createWorld()",
+    "IrisToolbelt.pregenerate(PregenTask, World)",
+    "IrisToolbelt.evacuate(World)",
+    "IrisToolbelt.getMantleData(World, x, y, z, Class)",
+    "IrisToolbelt.deleteMantleData(World, x, y, z, Class)",
+    "%iris_biome_name%, %iris_region_name%, %iris_terrain_height%, ...",
+    "/iris create, /iris pregen, /iris studio, /iris find, /iris object, /iris jigsaw",
+    "Skill<T> / SimpleSkill<T> (Adapt plugin API)",
+    "Adaptation<T> / SimpleAdaptation<T> (Adapt plugin API)",
+    "Protector (Adapt land-protection integration interface)",
+    "AdaptPlayer, PlayerData, PlayerSkillLine (Adapt data model API)",
+    "SkillRegistry, ProtectorRegistry (Adapt registration API)",
+    "%adapt_player_level%, %adapt_skill_<name>_level%, %adapt_adaptation_<id>_level%, ...",
+    "/adapt gui, /adapt boost, /adapt global-boost, /adapt experience, /adapt knowledge, /adapt determine, /adapt clear, /adapt reset"
+  ]
+}

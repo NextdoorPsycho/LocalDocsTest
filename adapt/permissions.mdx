@@ -1,0 +1,101 @@
+---
+title: "Adapt Permissions Reference for Server Administrators"
+sidebarTitle: "Permissions"
+description: "Full permissions reference for Adapt, covering admin command nodes, skill and adaptation blacklists, per-player content blocking, and LuckPerms setup examples."
+---
+
+Adapt uses a standard Bukkit permission system compatible with any Bukkit/Spigot permission plugin. Administrative capabilities are gated behind explicit permission nodes, and a blacklist system lets you restrict player access to specific skills or individual adaptations. This page covers every permission node and common configuration patterns.
+
+---
+
+## Admin Permissions
+
+These permissions gate access to Adapt's command-line tools. Grant them to staff ranks or trusted players as appropriate for your server's structure.
+
+| Permission | Description |
+|---|---|
+| `adapt.gui` | Open the Adapt skills GUI with `/adapt gui`. Players can also open the GUI by right-clicking a bookshelf, which does not require this permission. |
+| `adapt.configurator` | Open the in-game configuration editor via `/adapt configure`. Also granted automatically to server operators. |
+| `adapt.boost` | Use `/adapt boost` to apply a temporary XP multiplier to a specific player. |
+| `adapt.boost.global` | Use `/adapt global-boost` to apply a temporary XP multiplier to all online players. |
+| `adapt.cheatitem` | Use `/adapt experience` and `/adapt knowledge` to give XP Orb and Knowledge Orb items to players. |
+| `adapt.determine` | Use `/adapt determine` to administratively assign adaptations at specific levels to players. |
+| `adapt.clear` | Use `/adapt clear` subcommands to wipe portions of a player's Adapt progression data. |
+| `adapt.debug` | Access debug commands including `/adapt debug pap` (print all adaptation permission nodes) and `/adapt debug psp` (print all skill permission nodes), as well as `/adapt migrate-configs`. |
+
+---
+
+## Blacklist Permissions
+
+Blacklist nodes block players from accessing specific content. Unlike most permissions which you grant to allow access, blacklist nodes work in the opposite direction: granting the permission to a player or group denies them that content.
+
+| Permission | Effect |
+|---|---|
+| `adapt.blacklist.<skillname>` | Blocks the player from the named skill entirely. They cannot earn XP in it, and its adaptations will not appear in the GUI. |
+| `adapt.blacklist.<adaptationname>` | Blocks the player from learning or benefiting from a specific adaptation. |
+
+**Skill blacklist examples:**
+- `adapt.blacklist.chronos` — blocks access to the Chronos skill
+- `adapt.blacklist.tragoul` — blocks access to the TragOul skill
+- `adapt.blacklist.nether` — blocks access to the Nether skill
+
+**Adaptation blacklist examples:**
+- `adapt.blacklist.swords-bleeding` — blocks the Bleeding (Bloody Blade) adaptation from the Swords skill
+- `adapt.blacklist.pickaxe-veinminer` — blocks Vein Mining from the Pickaxe skill
+- `adapt.blacklist.rift-gate` — blocks the Rift Gate teleportation adaptation
+
+<Note>
+Blacklist permission node names use the internal adaptation ID, which is typically `<skillname>-<adaptationname>` in lowercase. Use `/adapt debug pap` to print the exact node names for all adaptations, and `/adapt debug psp` for all skills.
+</Note>
+
+---
+
+## Printing All Permission Nodes
+
+Rather than guessing permission node names, use these debug commands to get a full list directly from your running server:
+
+- `/adapt debug pap` — prints all adaptation permission nodes in the console
+- `/adapt debug psp` — prints all skill permission nodes in the console
+
+Copy and paste from the output when configuring your permission plugin to avoid typos.
+
+---
+
+## Recommended LuckPerms Setup for Tiered Servers
+
+A common pattern is to block powerful or late-game skills from the default player rank and unlock them for higher-tier ranks. The following examples use LuckPerms, though the same logic applies to any permission plugin.
+
+### Block TragOul for all players by default, allow for VIP:
+
+```
+/lp group default permission set adapt.blacklist.tragoul true
+/lp group vip permission set adapt.blacklist.tragoul false
+```
+
+### Block Chronos for free players, allow for premium:
+
+```
+/lp group default permission set adapt.blacklist.chronos true
+/lp group premium permission set adapt.blacklist.chronos false
+```
+
+### Block a single dangerous adaptation for a specific player:
+
+```
+/lp user <playername> permission set adapt.blacklist.nether-skullyeet true
+```
+
+### Grant staff access to all admin commands:
+
+```
+/lp group staff permission set adapt.gui true
+/lp group staff permission set adapt.boost true
+/lp group staff permission set adapt.boost.global true
+/lp group staff permission set adapt.cheatitem true
+/lp group staff permission set adapt.determine true
+/lp group staff permission set adapt.clear true
+```
+
+<Tip>
+For a tiered skill unlock system, combine the blacklist permission approach with `/adapt experience` rewards tied to in-game achievements or purchases. Players who unlock a tier receive the rank that removes their blacklist nodes for that content.
+</Tip>

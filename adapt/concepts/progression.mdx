@@ -1,0 +1,197 @@
+---
+title: "Adapt Progression System: XP, Leveling, and Anti-Grind"
+sidebarTitle: "Progression"
+description: "A deep dive into Adapt's XP curves, leveling formulas, Farm Prevention anti-grind system, XP boosts, login bonuses, and hardcore options."
+---
+
+Adapt's progression system is designed to feel natural rather than mechanical. XP flows from the things you already do in Minecraft, levels up through a configurable curve, and is protected against monotonous grinding by a built-in pressure system. This page covers every aspect of how progression works and how administrators can tune it.
+
+---
+
+## XP and Leveling
+
+### Independent Skill Tracks
+
+Each of Adapt's 22 skills maintains its own XP total and level counter. Leveling Pickaxe to 50 has no effect on your Swords level. This means players who focus on a particular playstyle progress faster in relevant skills while still accumulating slower progress in skills they use less.
+
+### XP Required Per Level
+
+The amount of XP needed to reach the next level grows with your current level. The exact formula uses two configurable constants:
+
+| Config key | Default | Role |
+|---|---|---|
+| `playerXpPerSkillLevelUpBase` | `489` | Flat XP base per level |
+| `playerXpPerSkillLevelUpLevelMultiplier` | `44` | Additional XP added per existing level |
+
+The effective XP requirement at level *L* grows roughly as:
+
+```
+xpRequired ≈ playerXpPerSkillLevelUpBase + (L × playerXpPerSkillLevelUpLevelMultiplier)
+```
+
+Raising `playerXpPerSkillLevelUpLevelMultiplier` makes high levels much harder to reach. Lowering both values creates a faster-paced server.
+
+### XP Curves
+
+Adapt supports multiple XP curve profiles that change the overall shape of the leveling experience. Set the curve in `adapt.toml`:
+
+```toml
+xpCurve = "ADAPT_BALANCED"
+```
+
+Available curves:
+
+| Curve name | Character |
+|---|---|
+| `ADAPT_BALANCED` | Default. Smooth scaling tuned for long-term play |
+| `SKYRIM` | Mimics The Elder Scrolls V skill progression curve |
+| `WOW` | Mimics early World of Warcraft leveling pace |
+| `LINEAR` | Constant XP requirement per level — steady and predictable |
+| `EXPONENTIAL` | Steeply increasing — very hard to reach high levels |
+
+### Level Cap
+
+The `experienceMaxLevel` setting (default: **1000**) caps the maximum level for all skills. XP earned beyond this level is discarded. Raise or lower this value to fit your server's intended pace and lifespan.
+
+---
+
+## Farm Prevention (Anti-Grind)
+
+### Why It Exists
+
+Without protection against grinding, players can write macro scripts or simply spam a single activity to level a skill in minutes. Adapt's Farm Prevention system makes this ineffective by building up **pressure** as you repeat an action, reducing XP gains the more you spam it.
+
+### How Pressure Works
+
+Two types of pressure exist:
+
+**Skill pressure** — tracks how much activity has occurred in a given skill recently. High skill pressure reduces XP gains for anything in that skill.
+
+**Activity pressure** — tracks a specific action type (e.g., mining iron ore specifically, rather than all Pickaxe actions). High activity pressure reduces XP for that specific action more aggressively.
+
+Pressure builds every time an XP event fires and decays over time once you stop performing that activity. The result: playing for an hour gives a healthy amount of XP; spending that same hour spam-clicking one block gives rapidly diminishing returns.
+
+### Configuration
+
+Find the `[farmPrevention]` block in `adapt.toml`:
+
+```toml
+[farmPrevention]
+enabled = true
+perActivityTracking = true
+skillRecoveryMillis = 180000    # skill pressure decays after 3 min idle
+activityRecoveryMillis = 300000 # activity pressure decays after 5 min idle
+activityStateTtlMillis = 1800000 # activity records expire after 30 min
+skillBasePressure = 1.0
+skillXpPressure = 0.02
+skillDecayCurve = 14.0
+skillFloorMultiplier = 0.08
+activityBasePressure = 1.0
+activityXpPressure = 0.03
+activityDecayCurve = 9.0
+```
+
+Key values to tune:
+
+| Key | What it does |
+|---|---|
+| `enabled` | Set to `false` to disable Farm Prevention entirely (not recommended for survival) |
+| `skillRecoveryMillis` | How long before skill pressure fully decays after stopping that skill |
+| `activityRecoveryMillis` | How long before activity-specific pressure decays |
+| `skillFloorMultiplier` | The minimum XP multiplier under max pressure (default 0.08 = 8% of normal) |
+
+<Warning>
+  Disabling Farm Prevention removes the primary barrier to macro-driven grinding. Only disable it if your server has other anti-cheat measures in place.
+</Warning>
+
+---
+
+## XP Boosts
+
+Administrators can apply temporary XP multipliers to individual players or to the entire server.
+
+### Per-Player Boost
+
+```
+/adapt boost <seconds> <multiplier> [player]
+```
+
+Example — give a player 5× XP for 10 minutes:
+```
+/adapt boost 600 5 Steve
+```
+
+Requires the `adapt.boost` permission.
+
+### Global Boost
+
+```
+/adapt global-boost <seconds> <multiplier>
+```
+
+Example — double XP for all players for 1 hour:
+```
+/adapt global-boost 3600 2
+```
+
+Requires the `adapt.boost.global` permission.
+
+### Checking Active Multiplier
+
+The PlaceholderAPI placeholder `%adapt_player_multiplier%` returns a player's currently active XP multiplier, including any active boost. Use it in a scoreboard or HUD to let players see their active rate.
+
+---
+
+## Experience Orbs
+
+Administrators can create **Experience Orb items** that grant a player XP in a specific skill when used. These are physical items — they appear in the player's inventory and must be activated.
+
+```
+/adapt experience <skill> [amount] [player]
+```
+
+Example — give a player an Experience Orb worth 1000 Pickaxe XP:
+```
+/adapt experience Pickaxe 1000 Steve
+```
+
+Experience Orbs are useful for rank-up rewards, event prizes, starter kits, or manual corrections when Farm Prevention inadvertently throttled a legitimate activity.
+
+---
+
+## Login Bonus
+
+When `loginBonus: true` is set in `adapt.toml` (it is true by default), players receive a small XP reward the first time they log in each day. This keeps casual players — who may not have hours to spend — making meaningful progress over time.
+
+The `welcomeMessage: true` setting controls whether a welcome message is displayed to players when they join.
+
+---
+
+## Advancements
+
+Adapt hooks into Minecraft's built-in advancement system to create skill milestones. When a player reaches certain skill levels, a custom advancement fires and grants an XP reward on top of normal progression.
+
+Toggle the system on or off with:
+
+```toml
+advancements = true
+```
+
+Disabling advancements removes the Adapt entries from the Advancements screen and stops XP rewards from milestone events.
+
+---
+
+## Hardcore Mode
+
+Two optional settings make Adapt significantly more punishing:
+
+| Setting | Default | Effect |
+|---|---|---|
+| `hardcoreResetOnPlayerDeath` | `false` | Resets **all** player skill data and Adaptations on death |
+| `hardcoreNoRefunds` | `false` | Prevents Knowledge refunds when unlearning Adaptations |
+
+<Warning>
+  `hardcoreResetOnPlayerDeath: true` is **permanent and irreversible**. A player who dies loses every skill level, every learned Adaptation, and all accumulated Knowledge. Use only on servers where this is an intentional design choice and players have been clearly informed.
+</Warning>
+
+With `hardcoreNoRefunds: true` only, deaths do not reset data but players must choose Adaptations permanently — once spent, Knowledge cannot be recovered. This creates a meaningful long-term commitment to a build without the extreme risk of full resets.

@@ -1,0 +1,207 @@
+---
+title: "Iris Find and Navigation Commands"
+sidebarTitle: "Find Commands"
+description: "Reference for /iris find and /iris what — locate biomes, regions, structures, and objects, and inspect your surroundings in Iris worlds."
+---
+
+Navigating a large Iris world by foot quickly becomes impractical when you're looking for a specific biome, region, or jigsaw structure. The `/iris find` command family searches the world generation data and pinpoints the nearest matching location, optionally teleporting you there instantly. The `/iris what` commands complement this by giving you real-time information about exactly where you're standing and what you're looking at.
+
+All commands in this section are **player-only** and must be run from inside an Iris-generated world.
+
+---
+
+## Find commands (`/iris find`)
+
+### `/iris find biome`
+
+Search the current world for the nearest occurrence of a specific Iris biome.
+
+<ParamField path="biome" type="IrisBiome" required>
+  The biome to search for. Use the biome's Iris load key (e.g. `tropical_forest`, `volcanic_plains`). Tab-completion shows available biomes for the current pack.
+</ParamField>
+
+<ParamField path="teleport" type="boolean" default="true">
+  If `true`, you are teleported to the found location immediately. If `false`, only the coordinates are printed.
+</ParamField>
+
+```bash
+# Find and teleport to the nearest tropical_forest biome
+/iris find biome tropical_forest
+
+# Find coordinates without teleporting
+/iris find biome volcanic_plains false
+```
+
+<Note>
+The search is performed asynchronously and may take a moment on large or complex packs with many biome layers. You will receive a message when the result is ready.
+</Note>
+
+---
+
+### `/iris find region`
+
+Search the current world for the nearest occurrence of a specific Iris region.
+
+<ParamField path="region" type="IrisRegion" required>
+  The region to search for, by its Iris load key. Tab-completion shows available regions for the active pack.
+</ParamField>
+
+<ParamField path="teleport" type="boolean" default="true">
+  If `true`, teleport to the found region. If `false`, print coordinates only.
+</ParamField>
+
+```bash
+/iris find region highland_range
+/iris find region swamp_basin false
+```
+
+---
+
+### `/iris find structure`
+
+Search the world for the nearest placement of a jigsaw structure.
+
+<ParamField path="structure" type="IrisJigsawStructure" required>
+  The jigsaw structure to locate, by its Iris load key. Tab-completion lists all structures defined in the current pack.
+</ParamField>
+
+<ParamField path="teleport" type="boolean" default="true">
+  If `true`, teleport to the found structure. If `false`, print coordinates only.
+</ParamField>
+
+```bash
+/iris find structure ancient_temple
+/iris find structure village_ruin false
+```
+
+<Tip>
+If a structure is rare or only placed in distant biomes, the search may need to explore a large radius. Structures that do not exist in the current dimension will return a "not found" message.
+</Tip>
+
+---
+
+### `/iris find object`
+
+Locate the nearest chunk that contains a placement of a specific Iris object (prefab).
+
+<ParamField path="object" type="string" required>
+  The object name to search for, by its Iris load key. Tab-completion is available.
+</ParamField>
+
+<ParamField path="teleport" type="boolean" default="true">
+  If `true`, teleport to the found object placement. If `false`, print coordinates only.
+</ParamField>
+
+```bash
+/iris find object fallen_log_oak
+/iris find object cave_crystal_cluster false
+```
+
+---
+
+### `/iris find poi`
+
+Locate the nearest point of interest (POI) of a given type. POIs are custom markers placed by Iris during generation to flag locations of interest (e.g. dungeon entrances, loot sites).
+
+<ParamField path="type" type="string" required>
+  The POI type identifier to search for. Valid types depend on the dimension pack in use.
+</ParamField>
+
+<ParamField path="teleport" type="boolean" default="true">
+  If `true`, teleport to the POI. If `false`, print coordinates only.
+</ParamField>
+
+```bash
+/iris find poi dungeon_entrance
+/iris find poi treasure_site false
+```
+
+---
+
+## What commands (`/iris what`)
+
+These commands inspect your immediate environment. They work inside Iris worlds (and some work in any world).
+
+### `/iris what biome`
+
+Prints the **Iris biome key** and its Minecraft biome derivative for your current position.
+
+```bash
+/iris what biome
+# → IBiome: tropical_forest (JUNGLE)
+```
+
+In a non-Iris world, falls back to reporting the standard Bukkit biome name. In worlds using data-pack custom biomes, also attempts to print the namespaced biome key.
+
+---
+
+### `/iris what region`
+
+Prints the **Iris region key** and its display name for the chunk you are standing in.
+
+```bash
+/iris what region
+# → IRegion: highland_range (Highland Range)
+```
+
+Only works inside an Iris world. Returns an error message in standard Bukkit worlds.
+
+---
+
+### `/iris what block`
+
+Prints the material name and full block state string for the block you are currently **looking at** (raycast up to 128 blocks). Also flags special block properties:
+
+| Flag | Meaning |
+|------|---------|
+| Storage Block | Can hold loot (chests, barrels, etc.) |
+| Lit Block | Emits or can emit light |
+| Foliage Block | Classified as foliage |
+| Decorant Block | Classified as a decoration |
+| Fluid Block | Contains fluid |
+| Plantable Foliage | Can have plants placed on it |
+| Solid Block | Has a solid collision box |
+
+```bash
+/iris what block
+# → Material: STONE
+# → Full: minecraft:stone[]
+# → * Solid Block
+```
+
+<Note>
+Look directly at a block — pointing at the sky returns an error. Fluid blocks are ignored during the raycast.
+</Note>
+
+---
+
+### `/iris what hand`
+
+Prints the material name and full block state string for the item **currently held in your main hand**.
+
+```bash
+/iris what hand
+# → Material: OAK_LOG
+# → Full: minecraft:oak_log[axis=y]
+```
+
+Useful when you need the exact blockstate string to reference in a pack JSON file.
+
+---
+
+### `/iris what markers`
+
+Highlights **mantle markers** of a given type in nearby chunks by briefly glowing the blocks they occupy. Also prints a count of markers found.
+
+<ParamField path="marker" type="string" required>
+  The marker type to search for. Common types include `cave_floor` and `cave_ceiling`. Valid values depend on the active pack.
+</ParamField>
+
+```bash
+/iris what markers cave_floor
+# → Found 14 Nearby Markers (cave_floor)
+```
+
+<Tip>
+This command is primarily a pack development tool. Use it alongside `/iris studio regen` to verify that your terrain markers are being placed correctly.
+</Tip>

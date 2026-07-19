@@ -1,0 +1,180 @@
+---
+title: "Iris Performance Tuning and Concurrency Settings"
+sidebarTitle: "Performance"
+description: "Tune Iris thread counts, memory caches, Mantle settings, and pre-generation concurrency for optimal server performance."
+---
+
+Iris generation is heavily multi-threaded and cache-driven. Out of the box, Iris auto-sizes most of its resource pools based on available CPU threads and process memory. For servers with non-standard workloads — very high player counts, bulk pre-generation runs, or extremely complex packs — you can override these defaults in `plugins/Iris/settings.json` to squeeze out more throughput or reduce memory pressure.
+
+All performance-related changes are applied on the next server start, or on `/iris reload` for cache-size changes.
+
+---
+
+## Thread concurrency (`concurrency`)
+
+The `concurrency` section controls the size of the three main Iris thread pools. Use negative short-hands to express counts relative to the number of CPU threads available on the machine:
+
+| Short-hand | Meaning |
+|------------|---------|
+| `-1` | Half of available CPU threads |
+| `-2` | Quarter of available CPU threads |
+| `-4` | Eighth of available CPU threads |
+| Positive integer | Exact thread count (minimum `2`) |
+
+```json
+{
+  "concurrency": {
+    "parallelism": -1,
+    "ioParallelism": -2,
+    "worldGenParallelism": -1
+  }
+}
+```
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `parallelism` | `-1` | General-purpose Iris task threads — used for ambient spawning, effect ticks, and background maintenance. |
+| `ioParallelism` | `-2` | Threads dedicated to reading and writing pack files, `.iob` objects, and Mantle data from disk. Increasing this helps on servers with fast NVMe storage and slow pack loading. |
+| `worldGenParallelism` | `-1` | Threads used directly for terrain generation. This is the most impactful pool for chunk generation throughput. |
+
+### Recommendations
+
+- **4-core server:** `parallelism=-2`, `worldGenParallelism=-1` (2 general, 2 gen)
+- **8-core server:** `parallelism=-1`, `worldGenParallelism=4` (4 general, 4 dedicated gen)
+- **16-core server:** `parallelism=-1`, `worldGenParallelism=8` — leave headroom for the JVM and OS
+- **Shared hosting** where CPU is limited: set explicit low values like `parallelism=2`, `worldGenParallelism=2` to avoid competing with other server processes
+
+<Warning>
+Setting `worldGenParallelism` higher than the number of physical cores does not improve throughput and can cause thread contention. Match it to — or slightly below — your physical core count.
+</Warning>
+
+---
+
+## Memory caches (`performance`)
+
+Iris caches loaded pack resources in memory to avoid re-parsing JSON files and re-reading `.iob` objects on every chunk generation call. The cache sizes are expressed in number of entries, not bytes.
+
+```json
+{
+  "performance": {
+    "mantleKeepAlive": 30,
+    "noiseCacheSize": 1024,
+    "resourceLoaderCacheSize": 1024,
+    "objectLoaderCacheSize": 4096,
+    "scriptLoaderCacheSize": 512,
+    "tectonicPlateSize": -1,
+    "mantleCleanupDelay": 200
+  }
+}
+```
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `mantleKeepAlive` | `30` | Seconds to keep Mantle chunk data in memory after a chunk is unloaded. Higher values improve performance when players revisit areas frequently; lower values free RAM faster. |
+| `noiseCacheSize` | `1024` | Number of sampled noise values to cache. Increasing this reduces re-computation in dense-biome packs at the cost of additional heap. |
+| `resourceLoaderCacheSize` | `1024` | Number of loaded pack resource objects (biomes, regions, generators) kept in cache. Packs with many biomes benefit from larger values. |
+| `objectLoaderCacheSize` | `4096` | Number of loaded `.iob` object files held in memory. Packs with hundreds of objects in their biomes benefit most from a large cache here. |
+| `scriptLoaderCacheSize` | `512` | Number of compiled Iris scripts kept in cache. Relevant only if your pack uses scripting. |
+| `tectonicPlateSize` | `-1` | Size of tectonic plates in internal units. `-1` auto-sizes based on available JVM process memory. Setting an explicit value (e.g. `512`) limits memory use but may reduce continental variety. |
+| `mantleCleanupDelay` | `200` | Milliseconds between successive Mantle cleanup scans. Increasing this reduces cleanup CPU overhead during busy generation periods. |
+
+### When to increase cache sizes
+
+| Scenario | Recommended change |
+|----------|--------------------|
+| Large pack with 100+ biomes | `resourceLoaderCacheSize: 2048` |
+| Pack with many large `.iob` objects | `objectLoaderCacheSize: 8192` |
+| High player density revisiting terrain | `mantleKeepAlive: 60` or higher |
+| Low-RAM server (under 4 GB) | Reduce all cache sizes by half; set `tectonicPlateSize: 256` |
+
+---
+
+## Pre-generation performance (`pregen`)
+
+When running bulk pre-generation jobs, Iris can operate in a high-concurrency mode that fills in chunks as fast as the hardware allows.
+
+```json
+{
+  "pregen": {
+    "useCacheByDefault": true,
+    "useHighPriority": false,
+    "useVirtualThreads": false,
+    "maxConcurrency": 256
+  }
+}
+```
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `useCacheByDefault` | `true` | Write generated chunks to disk cache during pre-generation. Disabling this saves disk I/O during test runs but means the generated terrain is lost on restart. |
+| `useHighPriority` | `false` | Run pregen threads at elevated OS thread priority. Can speed up pregen on dedicated servers where the JVM is not competing with other workloads, but may cause TPS drops during gameplay. |
+| `useVirtualThreads` | `false` | Use Java 21 virtual threads for pregen task dispatch. Virtual threads have near-zero overhead and allow `maxConcurrency` to be very large without exhausting OS thread limits. Requires Java 21. |
+| `maxConcurrency` | `256` | Maximum number of chunk tasks queued concurrently. With virtual threads this can be thousands; with OS threads keep it at or below `worldGenParallelism * 8`. |
+
+### Recommendations for fast pre-generation
+
+1. **Java 21 servers:** Enable `useVirtualThreads: true` and raise `maxConcurrency` to `1024` or higher. Virtual threads make the high concurrency essentially free.
+2. **Java 17 servers:** Keep `maxConcurrency` between `128` and `512`. Too many OS threads in flight wastes context-switch time.
+3. **Run pregen during off-peak hours:** Set `useHighPriority: false` during the day and switch it to `true` overnight when the server is empty.
+4. **Watch disk I/O:** If your disk is the bottleneck (visible via `iostat` or Task Manager), reduce `maxConcurrency` and increase `ioParallelism` to allow faster writes.
+
+<Tip>
+You can monitor active pre-generation progress through the GUI (`/iris pregen` commands) if `useServerLaunchedGuis` is enabled. The GUI shows real-time throughput in chunks per second, making it easy to see whether a tuning change helped.
+</Tip>
+
+---
+
+## Engine service threads (`performance.engineSVC`)
+
+The inner engine service also exposes a small number of threading controls:
+
+```json
+{
+  "performance": {
+    "engineSVC": {
+      "useVirtualThreads": true,
+      "forceMulticoreWrite": false,
+      "priority": 5
+    }
+  }
+}
+```
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `useVirtualThreads` | `true` | Use virtual threads for engine service dispatch. Enabled by default on Java 21; has no effect on older JVMs. |
+| `forceMulticoreWrite` | `false` | Force parallel block write operations. Experimental. |
+| `priority` | `5` (NORM) | OS thread priority for engine service threads. Valid range is `1` (MIN) to `10` (MAX). |
+
+---
+
+## Putting it all together
+
+A well-tuned `settings.json` for a dedicated 8-core, 16 GB server running Java 21:
+
+```json
+{
+  "concurrency": {
+    "parallelism": -1,
+    "ioParallelism": -2,
+    "worldGenParallelism": 6
+  },
+  "performance": {
+    "mantleKeepAlive": 45,
+    "noiseCacheSize": 2048,
+    "resourceLoaderCacheSize": 2048,
+    "objectLoaderCacheSize": 8192,
+    "scriptLoaderCacheSize": 512,
+    "tectonicPlateSize": -1,
+    "mantleCleanupDelay": 300
+  },
+  "pregen": {
+    "useCacheByDefault": true,
+    "useHighPriority": false,
+    "useVirtualThreads": true,
+    "maxConcurrency": 512
+  }
+}
+```
+
+Apply changes with `/iris reload` (cache sizes) or a full server restart (thread counts).

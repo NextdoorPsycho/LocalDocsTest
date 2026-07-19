@@ -1,0 +1,64 @@
+---
+title: "Adapt Command Reference: Admin and Player Commands"
+sidebarTitle: "Commands"
+description: "Complete reference for all Adapt commands, including the GUI, XP and Knowledge tools, admin controls, progression resets, and configuration management."
+---
+
+Adapt provides a set of commands for both regular players and server administrators. Player-facing commands are intentionally minimal — most interaction happens through the in-game GUI. Administrative commands cover XP management, adaptation assignment, data clearing, and configuration resets. All commands begin with `/adapt`.
+
+---
+
+## Command Reference
+
+| Command | Permission | Description |
+|---|---|---|
+| `/adapt gui [target] [player] [force]` | `adapt.gui` | Open the Adapt skills GUI for yourself or, with the optional `player` argument, for another player. The `force` flag overrides certain checks. |
+| `/adapt configure` | `adapt.configurator` or OP | Open the in-game configuration editor GUI, allowing administrators to adjust settings without editing files directly. |
+| `/adapt boost <seconds> <multiplier> [player]` | `adapt.boost` | Apply a temporary XP multiplier to a specific player for the given number of seconds. Useful for events or rewards. |
+| `/adapt global-boost <seconds> <multiplier>` | `adapt.boost.global` | Apply a temporary XP multiplier to all online players simultaneously. |
+| `/adapt experience <skill> [amount] [player]` | `adapt.cheatitem` | Give an Experience Orb item for the specified skill to yourself or another player. The item grants skill XP when used. |
+| `/adapt knowledge <skill> [amount] [player]` | `adapt.cheatitem` | Give a Knowledge Orb item for the specified skill to yourself or another player. Knowledge Orbs are spent in the GUI to learn and level adaptations. |
+| `/adapt determine <skill:adaptation> <assign> <force> <level> [player]` | `adapt.determine` | Administratively assign a specific adaptation at a specific level to a player. Use `assign` to set, `force` to override checks. |
+| `/adapt clear all [player]` | `adapt.clear` | Clear all Adapt progression data for a player — XP, Knowledge, adaptations, stats, and discoveries. |
+| `/adapt clear xp [player]` | `adapt.clear` | Clear only the skill XP for the target player, leaving adaptations and Knowledge intact. |
+| `/adapt clear knowledge [player]` | `adapt.clear` | Clear only the Knowledge balance for the target player. |
+| `/adapt clear adaptations [player]` | `adapt.clear` | Unlearn all adaptations for the target player, refunding nothing. |
+| `/adapt clear stats [player]` | `adapt.clear` | Clear all internal stat-tracking data for the target player. |
+| `/adapt clear discoveries [player]` | `adapt.clear` | Clear all discovery records (biomes, mobs, foods) for the target player. |
+| `/adapt reset confirm [player]` | OP only | Permanently delete ALL Adapt data for a player. This is a two-step command — you must type `confirm` to execute it. |
+| `/adapt default skill <skill>` | OP only | Reset the specified skill's configuration file to its default values, discarding any custom changes. |
+| `/adapt default adaptation <skill:adaptation>` | OP only | Reset one adaptation's configuration file to defaults. |
+| `/adapt default all` | OP only | Archive all current Adapt config files into a backup folder and regenerate everything from defaults. |
+| `/adapt migrate-configs` | `adapt.debug` | Migrate legacy JSON configuration files to the current TOML format. Run this once when upgrading from an older version. |
+
+---
+
+## Notes on Specific Commands
+
+### `/adapt gui`
+
+The GUI is the primary way players interact with Adapt. Right-clicking any bookshelf face opens the same GUI without needing this command. Administrators can use the command form to open the GUI for another player for inspection or support purposes.
+
+### `/adapt boost` and `/adapt global-boost`
+
+Boost multipliers stack on top of the normal XP rate. A multiplier of `2.0` doubles XP gain; `1.5` gives a 50% bonus. Global boosts are useful during server events or announced bonus periods.
+
+### `/adapt experience` and `/adapt knowledge`
+
+These commands produce physical Orb items that can be given to players as rewards, sold in a shop, or used in custom quests. The items are tied to a specific skill — a Swords Experience Orb only grants XP toward the Swords skill, and so on.
+
+### `/adapt determine`
+
+This is the most precise admin tool for progression control. It lets you set a player's level in any adaptation directly, bypassing the normal Knowledge cost. Useful for migrating data, correcting errors, or running custom progression events.
+
+### `/adapt default all`
+
+Before running this command on a live server, note that it archives your current configs into a timestamped backup folder. You can find your old settings there if you need to restore something.
+
+---
+
+## Irreversible Data Deletion
+
+<Warning>
+`/adapt reset confirm [player]` permanently and irreversibly deletes all Adapt data for the specified player — all skill levels, Knowledge, learned adaptations, discoveries, and stats. There is no undo. The two-step `confirm` requirement is intentional. Use `/adapt clear` commands for partial resets that preserve some data.
+</Warning>

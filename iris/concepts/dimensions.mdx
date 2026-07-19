@@ -1,0 +1,219 @@
+---
+title: "Understanding Iris Dimensions and World Structure"
+sidebarTitle: "Dimensions"
+description: "Learn how Iris dimension files define your world's complete configuration, from sea level and height ranges to regions, coordinate fracturing, and noise."
+---
+
+An Iris **dimension** is the single JSON file that sits at the root of everything in your world pack. It acts as the master configuration that ties together regions, noise generators, fluid settings, environment type, and a dozen other world-wide properties. When you create an Iris world you point it at exactly one dimension file, and that file is responsible for every large-scale decision the engine makes before it ever considers which biome it is rendering.
+
+## Where Dimension Files Live
+
+Dimension files are stored inside your pack directory:
+
+```
+packs/<packname>/dimensions/<name>.json
+```
+
+The filename (without `.json`) becomes the dimension's load key — the string you reference everywhere else in the pack and in the server startup command.
+
+<Note>
+Iris ships with several ready-to-use dimension packs you can load out of the box: **overworld**, **vanilla**, **flat**, **redstone**, **mars**, **example**, **newhorizons**, and **theend**. These are great starting points to study or fork when building your own.
+</Note>
+
+## Key Properties
+
+### Name
+
+```json
+"name": "My Custom World"
+```
+
+`name` is the human-readable label shown in studio tools and log output. It does not affect pack loading; only the filename is used as the load key.
+
+### Environment Type
+
+```json
+"environment": "NORMAL"
+```
+
+The `environment` field maps to Bukkit's `World.Environment` enum and controls which sky, fog, and ambient effects Minecraft applies to the dimension. Valid values are `NORMAL`, `NETHER`, and `THE_END`.
+
+### World Height
+
+```json
+"dimensionHeight": {
+  "min": -64,
+  "max": 320
+}
+```
+
+`dimensionHeight` is an `IrisRange` object with `min` and `max` values. Iris generates terrain internally from `0` to `(max - min)` and then shifts blocks downward by the absolute value of `min` when writing the chunk to the world. The default range of `-64` to `320` gives you the full 384-block column available in modern Minecraft.
+
+<Warning>
+Changing `dimensionHeight` on an existing world will break chunk borders at the old boundary. Always decide on your height range before generating any terrain.
+</Warning>
+
+### Fluid Height (Sea Level)
+
+```json
+"fluidHeight": 63
+```
+
+`fluidHeight` sets the baseline water surface in the internal coordinate space. The actual in-world Y position will be `fluidHeight + dimensionHeight.min`, so with the defaults above water appears at Y 1. You can raise this value to create ocean-heavy worlds or lower it for arid, land-dominated dimensions.
+
+### Regions List
+
+```json
+"regions": [
+  "temperate",
+  "arctic",
+  "volcanic"
+]
+```
+
+`regions` is the required list of region load keys that can appear in this dimension. Iris uses its region placement noise (`regionStyle`) to decide which region occupies each area of the map, weighted by each region's own `rarity` value. You need at least one entry.
+
+### Biome Zoom
+
+```json
+"biomeZoom": 1.5
+```
+
+`biomeZoom` scales all biome boundaries dimension-wide. Values above `1.0` produce larger biomes; values below `1.0` create smaller, more fragmented ones. This works in conjunction with per-region `landBiomeZoom`, `seaBiomeZoom`, and `shoreBiomeZoom` values for fine-grained control.
+
+### Coordinate Fracturing — The "Iris Swirls"
+
+Two properties work together to produce Iris's signature flowing, organic borders rather than straight-line Voronoi seams:
+
+```json
+"coordFractureDistance": 20,
+"coordFractureZoom": 8
+```
+
+| Property | Effect |
+|---|---|
+| `coordFractureDistance` | How far (in blocks) the input coordinates can be pushed from their true position. Higher values create more dramatic warping. Range: `0` – `8192`. |
+| `coordFractureZoom` | How wide each warp "wave" is. Higher values = smoother, less frequent swirls. Lower values = rapid, tight spirals. Range: `0.0001` – `512`. |
+
+<Tip>
+Setting `coordFractureDistance` to `0` disables fracturing entirely and gives you sharp, geometric region and biome boundaries — useful for technical or city packs.
+</Tip>
+
+### Placement Styles
+
+Iris uses `IrisGeneratorStyle` objects to control how regions and different biome categories are distributed across the map. Each style wraps a `NoiseStyle` enum value and an optional `zoom` multiplier.
+
+```json
+"regionStyle": {
+  "style": "CELLULAR_IRIS_DOUBLE",
+  "zoom": 1.0
+},
+"landBiomeStyle": {
+  "style": "CELLULAR_IRIS_DOUBLE",
+  "zoom": 1.0
+},
+"seaBiomeStyle": {
+  "style": "CELLULAR_IRIS_DOUBLE",
+  "zoom": 1.0
+}
+```
+
+Other placement style properties available on a dimension include `shoreBiomeStyle`, `caveBiomeStyle`, and `continentalStyle`. See the [Noise System](/iris/concepts/noise-system) page for a full list of available `NoiseStyle` values.
+
+### Land Chance
+
+```json
+"landChance": 0.625
+```
+
+A value between `0.0` (all ocean) and `1.0` (all land) that biases the continental noise toward land or sea. The default `0.625` produces roughly the same land-to-ocean ratio as a vanilla Minecraft world.
+
+### Bedrock Generation
+
+```json
+"bedrock": true
+```
+
+Set to `false` to disable the bedrock layer at the bottom of the dimension — useful for skyblock or void-style packs.
+
+### Dimension Rotation
+
+```json
+"dimensionAngleDeg": 12
+```
+
+Rotates the entire input coordinate space by the given angle in degrees. Using a non-cardinal, non-diagonal value like `12` removes the visual axis-alignment artefacts that sometimes appear with pure Simplex noise, making terrain feel more natural.
+
+### Logical Height
+
+```json
+"logicalHeight": 256
+```
+
+The maximum Y coordinate to which players can be teleported via gameplay mechanics (e.g. nether portals). This must be within the range defined by `dimensionHeight`.
+
+## Minimal Dimension JSON Example
+
+The snippet below shows a working starting point for a custom overworld-style dimension.
+
+```json
+{
+  "name": "My Dimension",
+  "environment": "NORMAL",
+  "dimensionHeight": {
+    "min": -64,
+    "max": 320
+  },
+  "fluidHeight": 63,
+  "landChance": 0.6,
+  "biomeZoom": 1.2,
+  "coordFractureDistance": 25,
+  "coordFractureZoom": 8,
+  "regionStyle": {
+    "style": "CELLULAR_IRIS_DOUBLE",
+    "zoom": 1.0
+  },
+  "regions": [
+    "temperate",
+    "desert",
+    "arctic"
+  ],
+  "rockPalette": {
+    "palette": [
+      { "block": "stone", "weight": 3 },
+      { "block": "andesite", "weight": 1 }
+    ]
+  },
+  "fluidPalette": {
+    "palette": [
+      { "block": "water" }
+    ]
+  },
+  "bedrock": true
+}
+```
+
+<Note>
+The `mode` property (an `IrisDimensionMode` object) is required. If you omit it Iris will warn and fall back to defaults, but it is best practice to define it explicitly in your pack.
+</Note>
+
+## Pre-Built Dimensions
+
+Volmit ships the following dimensions as ready-to-play reference packs:
+
+| Key | Description |
+|---|---|
+| `overworld` | Full-featured overworld replacement |
+| `vanilla` | Closer-to-vanilla feel with Iris generation |
+| `flat` | Completely flat world |
+| `redstone` | Technical redstone-friendly flat world |
+| `mars` | Alien desert landscape |
+| `example` | Minimal documented starter template |
+| `newhorizons` | Large-scale continent generation |
+| `theend` | End-dimension replacement |
+
+To use one of these with the Iris CLI, run:
+
+```
+/iris create <worldname> -d overworld
+```

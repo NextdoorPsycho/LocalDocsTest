@@ -1,0 +1,168 @@
+---
+title: "Iris Dimension Packs: Installing and Managing World Data"
+sidebarTitle: "Dimension Packs"
+description: "Understand, install, swap, and create Iris dimension packs — the JSON-driven bundles that define every detail of an Iris world."
+---
+
+A **dimension pack** is the heart of every Iris world. It is a folder of JSON files that collectively describe everything about a world: its biomes, regions, terrain shapes, structures, objects, loot tables, entities, and more. When you tell Iris to generate a world, you are pointing it at a dimension pack. You can use one of the official packs maintained by Volmit Software, download community packs, or author your own from scratch.
+
+---
+
+## Pack location
+
+All dimension packs live under:
+
+```
+plugins/Iris/packs/<packname>/
+```
+
+The `<packname>` folder must exactly match the identifier used in commands and `bukkit.yml` generator strings. For example, the `overworld` pack lives at `plugins/Iris/packs/overworld/`.
+
+---
+
+## Built-in packs
+
+Iris ships with several packs ready to use. You may need to download them first if they are not bundled with your Iris build (see [Downloading packs](#downloading-packs) below).
+
+| Pack name | Description |
+|-----------|-------------|
+| `overworld` | Feature-rich overworld with custom biomes and structures |
+| `vanilla` | Closely mirrors vanilla Minecraft world generation |
+| `flat` | Simple flat world |
+| `redstone` | A redstone-focused world preset |
+| `mars` | Barren Martian landscape |
+| `example` | Minimal example pack for learning pack authoring |
+| `newhorizons` | Extended biome variety pack |
+| `theend` | Custom End dimension |
+
+---
+
+## Downloading packs
+
+Packs are hosted on the [Volmit GitHub organisation](https://github.com/IrisDimensions). You can download them directly from in-game or the console:
+
+```
+/iris download [pack] [branch] [overwrite]
+```
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `pack` | ❌ | Pack name to download. Defaults to `overworld`. |
+| `branch` | ❌ | Git branch to pull from. Defaults to `master`. |
+| `overwrite` | ❌ | Replace an existing local copy. Defaults to `false`. |
+
+```bash
+# Download the overworld pack
+/iris download overworld
+
+# Force-update an existing pack from a specific branch
+/iris download overworld master true
+
+# Download the mars pack
+/iris download mars
+```
+
+<Note>
+Downloaded packs are placed in `plugins/Iris/packs/`. No server restart is required — Iris can use a freshly downloaded pack immediately.
+</Note>
+
+---
+
+## Pack folder structure
+
+Every dimension pack follows the same directory layout:
+
+```
+packs/overworld/
+├── dimensions/          # Top-level dimension definitions (.json)
+├── regions/             # Region definitions — large-scale biome groupings
+├── biomes/              # Individual biome definitions
+├── objects/             # Prefab structures (.iob files)
+├── jigsaw-structures/   # Jigsaw structure definitions
+├── jigsaw-pools/        # Jigsaw pool definitions
+├── jigsaw-pieces/       # Individual jigsaw piece definitions
+├── loot/                # Loot table definitions
+├── entities/            # Custom entity definitions
+├── spawners/            # Spawner configurations
+├── scripts/             # Kotlin scripts for advanced logic
+├── generators/          # Noise generator configurations
+└── expressions/         # Math expressions for terrain shaping
+```
+
+The entry point is a `.json` file inside `dimensions/` — its filename (without extension) is the pack's load key.
+
+---
+
+## Swapping a world's pack
+
+You can change the dimension pack a world uses with:
+
+```
+/iris updateWorld <world> <pack> [confirm] [fresh]
+```
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `world` | ✅ | The world to update. |
+| `pack` | ✅ | The new dimension pack to assign. |
+| `confirm` | ❌ | Confirm you understand the operation is destructive. |
+| `fresh` | ❌ | Delete all existing chunks before reassigning. |
+
+<Warning>
+`/iris updateWorld` is a **destructive operation**. Any chunks already generated with the old pack may look mismatched at boundaries, and using `fresh=true` will wipe all existing terrain entirely. Always make a full world backup before running this command. Evacuate all players first with `/iris evacuate <world>`.
+</Warning>
+
+---
+
+## Creating a custom pack
+
+Use Iris Studio to scaffold a new pack from scratch or based on an existing template:
+
+```
+/iris studio create <name> [template]
+```
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `name` | ✅ | The load key for your new pack (becomes the folder name). |
+| `template` | ❌ | An existing pack to copy as a starting point. |
+
+```bash
+# Create a blank pack called "myrealm"
+/iris studio create myrealm
+
+# Start from the overworld pack as a template
+/iris studio create myrealm overworld
+```
+
+After running this command, Iris opens a Studio world and creates the pack folder at `plugins/Iris/packs/myrealm/`. From there you can edit JSON files directly, or use `/iris studio vscode myrealm` to open a fully configured VSCode workspace with schema validation.
+
+<Tip>
+See the [Studio Commands](/iris/commands/studio) reference for the full set of authoring tools available while developing a pack.
+</Tip>
+
+---
+
+## Packaging a pack for distribution
+
+Once your pack is ready to share, use the `pkg` command to bundle it:
+
+```
+/iris studio pkg <dimension> [obfuscate] [minify]
+```
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `dimension` | ✅ | The pack to package. |
+| `obfuscate` | ❌ | Obfuscate identifiers to protect your work. |
+| `minify` | ❌ | Minify JSON files to reduce bundle size. |
+
+```bash
+# Simple package
+/iris studio pkg myrealm
+
+# Obfuscated and minified for distribution
+/iris studio pkg myrealm true true
+```
+
+The packaged output is placed in `plugins/Iris/` ready for distribution or upload to GitHub.

@@ -1,0 +1,147 @@
+---
+title: "Install Adapt on Your Minecraft Server"
+sidebarTitle: "Installation"
+description: "Step-by-step guide to installing Adapt on a Paper or Spigot server, including soft dependencies and optional build-from-source instructions."
+---
+
+Installing Adapt takes only a few minutes. Drop the jar into your plugins folder, start your server, and the plugin generates all of its configuration files automatically. This page walks you through every step, including optional integrations that unlock extra features.
+
+## Requirements
+
+Before you install, make sure your server meets the following requirements:
+
+| Requirement | Minimum |
+|---|---|
+| Java | **21** |
+| Server software | Paper or Spigot |
+| Minecraft version | 1.20.2, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 |
+
+<Warning>
+  Adapt requires **Java 21**. Older Java versions will cause the server to fail to load the plugin entirely.
+</Warning>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Download the Adapt jar">
+    Purchase and download Adapt from its official SpigotMC page:
+    [https://www.spigotmc.org/resources/adapt-leveling-skills-and-abilities.103790/](https://www.spigotmc.org/resources/adapt-leveling-skills-and-abilities.103790/)
+
+    You will receive a file named something like `Adapt-1.x.x-MC1.21.x.jar`.
+  </Step>
+
+  <Step title="Place the jar in your plugins folder">
+    Copy the downloaded jar into your server's `plugins/` directory:
+
+    ```
+    your-server/
+    └── plugins/
+        └── Adapt-1.x.x-MC1.21.x.jar
+    ```
+
+    You do not need to create any folders manually — Adapt does that on first startup.
+  </Step>
+
+  <Step title="Start your server">
+    Start (or restart) your server. Adapt detects that no configuration exists and generates everything automatically under `plugins/adapt/adapt/`.
+
+    You should see Adapt's startup messages in the server console. If you see errors instead, double-check that you are running Java 21 and a supported Minecraft version.
+
+    <Tip>
+      The main configuration file is created at `plugins/adapt/adapt/adapt.toml`. Any `.toml` file in this folder hot-reloads automatically when saved — no restart required.
+    </Tip>
+  </Step>
+
+  <Step title="Verify the installation">
+    Join your server and right-click any **Bookshelf face**. The Adapt Skills GUI should open. If it does, the plugin is installed and working correctly.
+  </Step>
+
+  <Step title="(Optional) Install PlaceholderAPI">
+    If you use scoreboards, tab lists, or chat plugins that support PlaceholderAPI, install [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) to unlock `%adapt_*%` placeholders.
+
+    Adapt registers its expansion automatically when PlaceholderAPI is present — no manual registration needed.
+  </Step>
+
+  <Step title="(Optional) Install land protection plugins">
+    Adapt respects claimed land when protection plugins are installed. Supported integrations:
+
+    | Plugin | Notes |
+    |---|---|
+    | WorldGuard | Fully supported |
+    | GriefDefender | Fully supported |
+    | GriefPrevention | Fully supported |
+    | Factions | Claims integration |
+    | Residence | Fully supported |
+    | ChestProtect | Container protection |
+    | LockettePro | Lock integration |
+
+    Each integration can be toggled individually under the `[protectorSupport]` section of `adapt.toml`.
+  </Step>
+</Steps>
+
+## Configuration Location
+
+All Adapt configuration lives under `plugins/adapt/adapt/`. The most important file is:
+
+```
+plugins/adapt/adapt/adapt.toml   ← main plugin config
+```
+
+Individual skill and Adaptation configs are generated in sub-folders the first time you start the server. Every `.toml` file in the directory tree **hot-reloads automatically** when you save it, so you can tune values without restarting.
+
+## Soft Dependencies Summary
+
+Adapt works without any of these, but they unlock additional features:
+
+| Plugin | Feature unlocked |
+|---|---|
+| PlaceholderAPI | `%adapt_*%` placeholders for scoreboards and chat |
+| WorldGuard | Respect WorldGuard region flags for Adaptations |
+| GriefDefender | Respect GriefDefender claim protections |
+| GriefPrevention | Respect GriefPrevention claim protections |
+| Factions | Respect Factions territory claims |
+| Residence | Respect Residence plot protections |
+| ChestProtect | Respect locked containers |
+| LockettePro | Respect Lockette-locked blocks |
+
+## Build from Source (Optional)
+
+If you want to compile Adapt yourself — for development or to test unreleased changes — follow these steps.
+
+**Prerequisites:**
+- [Java JDK 21](https://www.oracle.com/java/technologies/downloads/#java21) with `JAVA_HOME` set
+- [IntelliJ IDEA](https://www.jetbrains.com/idea/) with the [Manifold plugin](https://plugins.jetbrains.com/plugin/10057-manifold) installed
+
+<Steps>
+  <Step title="Set up the project">
+    Clone the repository and run the setup task to pull CraftBukkit dependencies:
+
+    ```bash
+    gradlew setup
+    ```
+
+    This step can take up to five minutes depending on your CPU and internet connection.
+  </Step>
+
+  <Step title="Build the jar">
+    Once setup completes, build the plugin:
+
+    ```bash
+    gradlew adapt
+    ```
+  </Step>
+
+  <Step title="Locate the output jar">
+    The compiled jar is placed at:
+
+    ```
+    Adapt/build/Adapt-XXX-XXX.jar
+    ```
+
+    Copy this jar into your server's `plugins/` folder as described in the standard installation steps above.
+  </Step>
+</Steps>
+
+<Note>
+  Manifold is a compile-time-only dependency and is **required** to build Adapt. The project will not compile in standard Maven/Gradle setups without IntelliJ + the Manifold plugin.
+</Note>

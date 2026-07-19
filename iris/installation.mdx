@@ -1,0 +1,139 @@
+---
+title: "Install Iris on Your Minecraft Server"
+sidebarTitle: "Installation"
+description: "Step-by-step guide to installing the Iris world generation plugin on a Paper or Spigot Minecraft server running Java 21."
+---
+
+Installing Iris takes only a few minutes. You drop a single `.jar` file into your server's `plugins/` folder, start the server, and Iris configures itself automatically. This guide walks you through every step, from checking your server requirements to verifying the plugin is running.
+
+## Requirements
+
+Before you begin, confirm that your server meets the following requirements:
+
+| Requirement | Details |
+|-------------|---------|
+| Java version | 21 or newer |
+| Server software | Paper or Spigot |
+| Supported Minecraft versions | 1.20.1, 1.20.2, 1.20.4, 1.20.6, 1.21.1, 1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 |
+
+<Warning>
+  Iris requires **Java 21**. If your server is still running Java 17 or an earlier version, Iris will not load. Update your Java installation before proceeding.
+</Warning>
+
+## Installation Steps
+
+<Steps>
+  <Step title="Verify your server meets the requirements">
+    Check your Java version by running the following command on your server machine:
+
+    ```bash
+    java -version
+    ```
+
+    The output should show `version "21"` or higher. Also confirm you are running Paper or Spigot for a supported Minecraft version (see the table above).
+  </Step>
+
+  <Step title="Download the Iris plugin jar">
+    Purchase and download Iris from its SpigotMC listing. You will receive a file named something like `Iris-X.X.X-XXXX.jar`.
+
+    <Tip>
+      The most up-to-date release is always the one listed on the SpigotMC resource page. If you need help finding it, visit the [Volmit Discord](https://discord.gg/3xxPTpT).
+    </Tip>
+  </Step>
+
+  <Step title="Place the jar in your plugins folder">
+    Copy the downloaded `.jar` file into the `plugins/` directory at the root of your server:
+
+    ```
+    your-server/
+    ├── plugins/
+    │   └── Iris-X.X.X-XXXX.jar   ← place it here
+    ├── server.jar
+    └── ...
+    ```
+
+    Do not rename the file or unzip it — Iris loads directly from the `.jar`.
+  </Step>
+
+  <Step title="Start your server">
+    Start (or restart) your server normally. During the first startup, Iris will:
+
+    - Create a `plugins/Iris/` configuration directory
+    - Generate a `settings.json` file with default values
+    - Install any required data packs into your main world's `datapacks/` folder
+
+    You will see Iris log messages in your server console as it initializes. If you see a line like `[Iris] Data Packs Setup!`, the plugin has loaded successfully.
+
+    <Note>
+      Iris may automatically restart your server once after the first startup if it needs to register custom biomes from a dimension pack. This is expected — the restart happens only once per new pack installation.
+    </Note>
+  </Step>
+
+  <Step title="Automatic server configuration">
+    Iris automatically adjusts two server settings to prevent false watchdog warnings during world generation:
+
+    - **spigot.yml** — `settings.timeout-time` is raised to 5 minutes if it is currently lower.
+    - **paper-global.yml** — `watchdog.early-warning-delay` is raised to 3 minutes if it is currently lower.
+
+    Iris logs a warning message each time it modifies these values so you are always aware of the change. You can disable this behavior in `plugins/Iris/settings.json` by setting `autoConfiguration.configureSpigotTimeoutTime` and `autoConfiguration.configurePaperWatchdogDelay` to `false`.
+  </Step>
+
+  <Step title="Verify the installation">
+    Join your server and run the following command in chat or the console:
+
+    ```
+    /iris version
+    ```
+
+    You should see a response like:
+
+    ```
+    Iris vX.X.X by Volmit Software
+    ```
+
+    If you see this message, Iris is installed and running correctly.
+  </Step>
+
+  <Step title="(Optional) Download a dimension pack">
+    Iris includes a built-in downloader for its official dimension packs. To download and install the flagship overworld pack, run:
+
+    ```
+    /iris download overworld
+    ```
+
+    Other available packs include `vanilla`, `flat`, `mars`, `newhorizons`, `theend`, `redstone`, and `example`. For example:
+
+    ```
+    /iris download mars
+    ```
+
+    Once a pack is downloaded, you can create a world that uses it. See the [Quickstart guide](/iris/quickstart) for how to do that.
+  </Step>
+</Steps>
+
+## Registering a World in bukkit.yml
+
+If you prefer to have Iris generate a world automatically on server startup — rather than creating it manually with `/iris create` — you can register it in `bukkit.yml`. Add the following under the `worlds` section, replacing `MyWorld` with your desired world name and `overworld` with your chosen dimension pack:
+
+```yaml
+worlds:
+  MyWorld:
+    generator: Iris:overworld
+```
+
+With this configuration, Bukkit will call Iris to generate `MyWorld` every time the server starts. The world folder must not already exist as a non-Iris world, or you must ensure the dimension pack is already installed in `plugins/Iris/packs/`.
+
+<Tip>
+  Using the `bukkit.yml` approach is useful for making your main world an Iris world. The `/iris create` command is generally easier for secondary worlds added after the initial setup.
+</Tip>
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---------|-------------|-----|
+| Plugin does not load | Wrong Java version | Ensure you are running Java 21 |
+| `Could not load 'plugins/Iris-...jar'` | Unsupported MC version | Check the supported versions list above |
+| Custom biomes appear as backup biomes | Server needs restart | Restart once after first pack install |
+| Watchdog kicks during generation | Timeout too low | Let Iris auto-configure, or raise values manually |
+
+If you run into an issue not listed here, visit the [Volmit Discord](https://discord.gg/3xxPTpT) for community support.
