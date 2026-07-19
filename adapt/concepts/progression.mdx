@@ -16,20 +16,16 @@ Each of Adapt's 22 skills maintains its own XP total and level counter. Leveling
 
 ### XP Required Per Level
 
-The amount of XP needed to reach the next level grows with your current level. The exact formula uses two configurable constants:
+The amount of XP needed to reach the next skill level is determined entirely by the selected **XP curve** (see below). Different curves produce very different shapes — from a gentle linear ramp to a steep exponential wall at high levels.
+
+Two additional config keys control the bonus **master XP** reward that a player earns when they level up any skill. This master XP is a separate pool that grows in the background as you progress across all skills:
 
 | Config key | Default | Role |
 |---|---|---|
-| `playerXpPerSkillLevelUpBase` | `489` | Flat XP base per level |
-| `playerXpPerSkillLevelUpLevelMultiplier` | `44` | Additional XP added per existing level |
+| `playerXpPerSkillLevelUpBase` | `489` | Flat master XP granted per skill level-up |
+| `playerXpPerSkillLevelUpLevelMultiplier` | `44` | Extra master XP added per skill level achieved |
 
-The effective XP requirement at level *L* grows roughly as:
-
-```
-xpRequired ≈ playerXpPerSkillLevelUpBase + (L × playerXpPerSkillLevelUpLevelMultiplier)
-```
-
-Raising `playerXpPerSkillLevelUpLevelMultiplier` makes high levels much harder to reach. Lowering both values creates a faster-paced server.
+When a player reaches level *L* in any skill, they receive `(L × playerXpPerSkillLevelUpLevelMultiplier) + playerXpPerSkillLevelUpBase` master XP as a bonus reward on top of normal progression. Raising these values rewards players more generously as they reach higher skill levels.
 
 ### XP Curves
 
@@ -43,11 +39,12 @@ Available curves:
 
 | Curve name | Character |
 |---|---|
-| `ADAPT_BALANCED` | Default. Smooth scaling tuned for long-term play |
-| `SKYRIM` | Mimics The Elder Scrolls V skill progression curve |
+| `ADAPT_BALANCED` | Default. Smooth quadratic scaling tuned for long-term play |
+| `SKYRIM` | Mimics The Elder Scrolls V: Skyrim skill progression curve |
 | `WOW` | Mimics early World of Warcraft leveling pace |
-| `LINEAR` | Constant XP requirement per level — steady and predictable |
-| `EXPONENTIAL` | Steeply increasing — very hard to reach high levels |
+| `LINEAR_EXPONENTIAL_1` | Mild hybrid — linear ramp with gentle quadratic growth |
+| `LINEAR_EXPONENTIAL_2` | Steeper hybrid — doubles the linear coefficient, slows growth at high levels |
+| `LINEAR_EXPONENTIAL_3` | Aggressive early curve — lower base but faster ramp using a 1.5 power |
 
 ### Level Cap
 

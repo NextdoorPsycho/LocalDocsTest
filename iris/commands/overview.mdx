@@ -24,7 +24,7 @@ These commands handle world lifecycle: creating, loading, unloading, teleporting
 | `/iris evacuate <world>` | Move all players out of a world before maintenance |
 | `/iris worlds` | List all Iris and Bukkit worlds |
 | `/iris download [pack] [branch] [overwrite]` | Download a dimension pack from GitHub |
-| `/iris updateWorld <world> <pack> [confirm] [fresh]` | Swap the dimension pack for a world |
+| `/iris ^world <world> <pack> [confirm] [fresh-download]` | Swap the dimension pack for a world (alias: `update-world`) |
 | `/iris metrics` | Show live generation performance metrics |
 | `/iris reload` | Reload `settings.json` without restarting |
 | `/iris version` | Print the installed Iris plugin version |
@@ -32,7 +32,7 @@ These commands handle world lifecycle: creating, loading, unloading, teleporting
 | `/iris debug [on]` | Toggle debug logging mode |
 
 <Warning>
-`/iris remove <world> true` and `/iris updateWorld` with `fresh=true` are **destructive** — they permanently delete world data. Always back up first and use `/iris evacuate` to clear players before running them.
+`/iris remove <world> delete=true` and `/iris ^world` are **destructive** — they can permanently delete world data or produce irrecoverable terrain seams. Always back up first and use `/iris evacuate` to clear players before running them.
 </Warning>
 
 ---

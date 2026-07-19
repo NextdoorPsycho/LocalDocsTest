@@ -48,7 +48,7 @@ Packs are hosted on the [Volmit GitHub organisation](https://github.com/IrisDime
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `pack` | ❌ | Pack name to download. Defaults to `overworld`. |
-| `branch` | ❌ | Git branch to pull from. Defaults to `master`. |
+| `branch` | ❌ | Git branch to pull from. Defaults to `main`. |
 | `overwrite` | ❌ | Replace an existing local copy. Defaults to `false`. |
 
 ```bash
@@ -56,7 +56,7 @@ Packs are hosted on the [Volmit GitHub organisation](https://github.com/IrisDime
 /iris download overworld
 
 # Force-update an existing pack from a specific branch
-/iris download overworld master true
+/iris download overworld main true
 
 # Download the mars pack
 /iris download mars
@@ -98,18 +98,20 @@ The entry point is a `.json` file inside `dimensions/` — its filename (without
 You can change the dimension pack a world uses with:
 
 ```
-/iris updateWorld <world> <pack> [confirm] [fresh]
+/iris ^world <world> <pack> [confirm] [fresh-download]
 ```
+
+The command is named `^world` with the alias `update-world`.
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `world` | ✅ | The world to update. |
-| `pack` | ✅ | The new dimension pack to assign. |
-| `confirm` | ❌ | Confirm you understand the operation is destructive. |
-| `fresh` | ❌ | Delete all existing chunks before reassigning. |
+| `pack` | ✅ | The new dimension pack to install into the world. |
+| `confirm` | ❌ | Must be set to `true` to proceed. Without it, Iris prints a risk summary and stops. Defaults to `false`. |
+| `fresh-download` | ❌ | Re-download the pack from GitHub before installing it. Defaults to `false`. |
 
 <Warning>
-`/iris updateWorld` is a **destructive operation**. Any chunks already generated with the old pack may look mismatched at boundaries, and using `fresh=true` will wipe all existing terrain entirely. Always make a full world backup before running this command. Evacuate all players first with `/iris evacuate <world>`.
+`/iris ^world` is an **unsafe operation**. Any chunks already generated with the old pack will likely show terrain seams, mismatched caves, and missing structures at the boundary between old and new chunks. Always make a full world backup before running this command, and use `/iris evacuate <world>` to clear players first. You must pass `confirm=true` or Iris will refuse to proceed.
 </Warning>
 
 ---

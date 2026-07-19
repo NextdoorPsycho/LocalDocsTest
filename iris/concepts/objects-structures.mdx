@@ -82,16 +82,20 @@ Add an `IrisObjectPlacement` entry to a biome's or region's `objects` array:
 
 #### Block Find & Replace
 
-You can rewrite specific blocks inside an object at placement time using the `edit` array:
+You can rewrite specific blocks inside an object at placement time using the `edit` array. Each entry specifies a `find` list of block types to match and a `replace` palette to substitute:
 
 ```json
 "edit": [
   {
-    "find": "oak_planks",
-    "replace": [
-      { "block": "dark_oak_planks", "weight": 3 },
-      { "block": "spruce_planks",    "weight": 1 }
-    ]
+    "find": [
+      { "block": "oak_planks" }
+    ],
+    "replace": {
+      "palette": [
+        { "block": "dark_oak_planks", "weight": 3 },
+        { "block": "spruce_planks",   "weight": 1 }
+      ]
+    }
   }
 ]
 ```
@@ -341,15 +345,13 @@ packs/<packname>/loot/<name>.json
   "maxTries": 20,
   "loot": [
     {
-      "type": "ITEM",
-      "item": "diamond",
+      "type": "DIAMOND",
       "minAmount": 1,
       "maxAmount": 3,
       "rarity": 20
     },
     {
-      "type": "ITEM",
-      "item": "iron_sword",
+      "type": "IRON_SWORD",
       "minAmount": 1,
       "maxAmount": 1,
       "rarity": 5
@@ -373,19 +375,21 @@ Reference loot tables from an `IrisObjectPlacement`'s `loot` array:
   {
     "name": "dungeon_chest",
     "weight": 1,
-    "filter": ["chest"]
+    "filter": [
+      { "block": "chest" }
+    ]
   }
 ]
 ```
 
-The `filter` array controls which container block types this loot table targets. Leave it empty to apply the table to all storage containers in the object. Set `exact: true` on a filter entry to match specific block states (e.g. a trapped chest vs a normal chest).
+The `filter` array controls which container block types this loot table targets. Each entry is a block data object with a `block` field. Leave the array empty to apply the table to all storage containers in the object. Set `exact: true` on the entry to match specific block states (e.g. a trapped chest vs a normal chest).
 
 You can also reference vanilla Minecraft loot tables through the `vanillaLoot` array, using namespaced keys like `minecraft:chests/simple_dungeon`.
 
 ### Dimension and Biome-Level Loot
 
-Both dimensions and biomes support a `loot` object (`IrisLootReference`) that attaches loot tables to all containers within that scope, not just those placed by specific objects. Object-level loot takes precedence unless you set `overrideGlobalLoot: false` on the placement.
+Both dimensions and biomes support a `loot` object (`IrisLootReference`) that attaches loot tables to all containers within that scope, not just those placed by specific objects. By default (`overrideGlobalLoot: false`), both the placement-level and the scope-level tables can contribute to the same container. Set `overrideGlobalLoot: true` on the object placement to make only that placement's loot apply, ignoring dimension and biome loot tables entirely.
 
 <Warning>
-If you define loot at both the biome level and the object placement level without setting `overrideGlobalLoot: true`, both tables can contribute to the same chest. Make sure this is intentional — accidental stacking can produce over-filled containers.
+If you define loot at both the biome level and the object placement level without setting `overrideGlobalLoot: true` on the object placement, both tables will contribute to the same chest. Make sure this is intentional — accidental stacking can produce over-filled containers.
 </Warning>

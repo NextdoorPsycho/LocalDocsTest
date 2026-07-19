@@ -66,15 +66,15 @@ Whether you're a server admin spinning up Adapt for the first time or a player w
       <Step title="Give players XP and Knowledge">
         You can manually grant players XP or Knowledge from the console or in-game using these commands:
 
-        | Command | What it does |
-        |---|---|
-        | `/adapt experience <skill> [amount] [player]` | Give a player an Experience Orb item for a specific skill |
-        | `/adapt knowledge <skill> [amount] [player]` | Give a player a Knowledge Orb item for a specific skill |
-        | `/adapt boost <seconds> <multiplier> [player]` | Apply a temporary XP multiplier to one player |
-        | `/adapt global-boost <seconds> <multiplier>` | Apply a temporary XP multiplier to all online players |
+        | Command | Permission required | What it does |
+        |---|---|---|
+        | `/adapt experience <skill> [amount] [player]` | `adapt.cheatitem` | Give a player an Experience Orb item for a specific skill |
+        | `/adapt knowledge <skill> [amount] [player]` | `adapt.cheatitem` | Give a player a Knowledge Orb item for a specific skill |
+        | `/adapt boost <seconds> <multiplier> [player]` | `adapt.boost` | Apply a temporary XP multiplier to one player |
+        | `/adapt global-boost <seconds> <multiplier>` | `adapt.boost.global` | Apply a temporary XP multiplier to all online players |
 
         <Note>
-          These commands give **item** orbs that players use from their inventory — they are not instant grants. Players receive the orb and use it to gain XP or Knowledge.
+          The `/adapt experience` and `/adapt knowledge` commands give **item** orbs that land in the player's inventory — they are not instant grants. The player receives the orb and uses it to gain XP or Knowledge. Both commands require the `adapt.cheatitem` permission (granted to operators by default).
         </Note>
       </Step>
 

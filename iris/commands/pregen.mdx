@@ -231,22 +231,9 @@ Stop the active updater task. Chunks already regenerated retain their updated st
 
 ---
 
-## Performance settings
+## Performance tips
 
-Tune pregen behaviour in `plugins/Iris/settings.json` under the `pregen` section, then run `/iris reload`:
-
-```json
-{
-  "pregen": {
-    "useCacheByDefault": true,
-    "useHighPriority": false,
-    "maxConcurrency": 8
-  }
-}
-```
-
-| Key | Default | Description |
-|-----|---------|-------------|
-| `useCacheByDefault` | `true` | Cache intermediate generation data to avoid recomputation. |
-| `useHighPriority` | `false` | Boost pregen thread OS priority. May impact other system processes. |
-| `maxConcurrency` | *auto* | Thread pool size. Defaults to logical CPU core count. |
+- For Lazy pregen, start with a `cpm` value between `100` and `500` and monitor server TPS before increasing it.
+- Standard pregen is best for one-off jobs on a quiet server. Lazy or Turbo pregen are better choices when you need restart resilience.
+- Turbo pregen should only be used on a dedicated pregeneration server or during a scheduled maintenance window — it will saturate CPU resources.
+- After adjusting any Iris configuration, run `/iris reload` to apply the changes without restarting.

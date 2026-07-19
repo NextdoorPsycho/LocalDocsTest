@@ -175,9 +175,8 @@ When a biome references a generator in its `generators` array, Iris looks for a 
   "zoom": 1.0,
   "opacity": 1.0,
   "interpolator": {
-    "function": "BICUBIC",
-    "horizontalScale": 4,
-    "verticalScale": 4
+    "function": "BILINEAR_STARCAST_6",
+    "horizontalScale": 7
   },
   "composite": [
     {
@@ -202,7 +201,7 @@ The `composite` array holds one or more `IrisNoiseGenerator` instances whose out
 
 ### Interpolation
 
-The `interpolator` smooths noise values across chunk boundaries to prevent visible seams. Available `function` values include `BILINEAR`, `BICUBIC`, `HERMITE`, `STARCAST_3`, `STARCAST_6`, and more. The `horizontalScale` and `verticalScale` values control the smoothing radius in blocks.
+The `interpolator` smooths noise values across chunk boundaries to prevent visible seams. Available `function` values include `NONE`, `BILINEAR`, `BICUBIC`, `HERMITE`, `STARCAST_3`, `STARCAST_6`, `BILINEAR_STARCAST_6`, `BILINEAR_STARCAST_9`, `CATMULL_ROM_SPLINE`, and more. The `horizontalScale` value controls the smoothing radius in blocks. The default function is `BILINEAR_STARCAST_6` with a `horizontalScale` of `7`.
 
 ### Cliff Generator
 
@@ -288,9 +287,8 @@ The snippet below defines a named generator file that produces rolling hills wit
   "zoom": 1.0,
   "opacity": 1.0,
   "interpolator": {
-    "function": "BICUBIC",
-    "horizontalScale": 4,
-    "verticalScale": 4
+    "function": "BILINEAR_STARCAST_9",
+    "horizontalScale": 7
   },
   "composite": [
     {

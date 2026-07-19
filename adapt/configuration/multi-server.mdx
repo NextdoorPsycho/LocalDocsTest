@@ -27,7 +27,7 @@ Add or edit the `[sql]` block in the same file:
 ```toml
 [sql]
 host = "localhost"
-port = 3306
+port = 1337
 database = "adapt"
 username = "adapt"
 password = "password"
@@ -37,7 +37,7 @@ poolSize = 10
 | Field | Description |
 |---|---|
 | `host` | Hostname or IP address of your MySQL/MariaDB server. |
-| `port` | Port number. MySQL and MariaDB default to `3306`. |
+| `port` | Port number. Adapt defaults to `1337`; change this to match your actual database port (MySQL/MariaDB typically use `3306`). |
 | `database` | The database name Adapt should use. Create this database before starting the server. |
 | `username` | Database user account for Adapt. Grant this user full permissions on the Adapt database. |
 | `password` | Password for the database user. |

@@ -69,8 +69,8 @@ Packages a finished pack into a distributable bundle.
   Obfuscate internal identifiers to protect intellectual property.
 </ParamField>
 
-<ParamField path="minify" type="boolean" default="false">
-  Strip whitespace from JSON files to reduce bundle size.
+<ParamField path="minify" type="boolean" default="true">
+  Strip whitespace from JSON files to reduce bundle size. Enabled by default; set to `false` if you intend to inspect the packaged output manually.
 </ParamField>
 
 ---
@@ -122,7 +122,7 @@ Preview a single named noise generator in the Noise Explorer.
   The generator load key from the active pack's `generators/` folder.
 </ParamField>
 
-<ParamField path="seed" type="long" default="1337">
+<ParamField path="seed" type="long" default="12345">
   Seed to use for the preview.
 </ParamField>
 
@@ -134,8 +134,8 @@ Preview the loot that would be generated in containers near your position.
   Use fast (approximate) loot preview mode.
 </ParamField>
 
-<ParamField path="add" type="boolean" default="false">
-  Add items to containers rather than just previewing.
+<ParamField path="add" type="boolean" default="true">
+  When `true`, appends items to the currently open inventory rather than clearing it first. Set to `false` to replace the inventory contents on each refresh cycle.
 </ParamField>
 
 #### `/iris studio profile`

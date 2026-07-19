@@ -40,12 +40,12 @@ Blacklist nodes block players from accessing specific content. Unlike most permi
 - `adapt.blacklist.nether` — blocks access to the Nether skill
 
 **Adaptation blacklist examples:**
-- `adapt.blacklist.swords-bleeding` — blocks the Bleeding (Bloody Blade) adaptation from the Swords skill
-- `adapt.blacklist.pickaxe-veinminer` — blocks Vein Mining from the Pickaxe skill
-- `adapt.blacklist.rift-gate` — blocks the Rift Gate teleportation adaptation
+- `adapt.blacklist.swordbloodyblade` — blocks the Bloody Blade adaptation from the Swords skill
+- `adapt.blacklist.pickaxeveinminer` — blocks Vein Mining from the Pickaxe skill
+- `adapt.blacklist.riftgate` — blocks the Rift Gate teleportation adaptation
 
 <Note>
-Blacklist permission node names use the internal adaptation ID, which is typically `<skillname>-<adaptationname>` in lowercase. Use `/adapt debug pap` to print the exact node names for all adaptations, and `/adapt debug psp` for all skills.
+Adaptation blacklist permission node names are the adaptation class name in all lowercase with no separators — for example `adapt.blacklist.swordbloodyblade`, not `adapt.blacklist.sword-bloody-blade`. Skill blacklist nodes are simply the lowercase skill name, e.g. `adapt.blacklist.chronos`. Use `/adapt debug pap` to print the exact node names for all adaptations, and `/adapt debug psp` for all skills.
 </Note>
 
 ---
@@ -82,7 +82,7 @@ A common pattern is to block powerful or late-game skills from the default playe
 ### Block a single dangerous adaptation for a specific player:
 
 ```
-/lp user <playername> permission set adapt.blacklist.nether-skullyeet true
+/lp user <playername> permission set adapt.blacklist.netherskulltoss true
 ```
 
 ### Grant staff access to all admin commands:

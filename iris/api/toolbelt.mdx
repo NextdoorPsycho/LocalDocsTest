@@ -86,7 +86,7 @@ The `dimension` value can be a local pack folder name, a GitHub repository in th
 
 ## Pregeneration
 
-You can kick off a pregeneration job for any Iris world with `IrisToolbelt.pregenerate(PregenTask, World)`. Build the task with `PregenTask.builder()`, specifying a centre region coordinate and a radius measured in **regions** (one region = 512 blocks = 32 chunks):
+You can kick off a pregeneration job for any Iris world with `IrisToolbelt.pregenerate(PregenTask, World)`. Build the task with `PregenTask.builder()`, specifying a centre position in block coordinates and a radius also measured in **blocks**:
 
 ```java
 import com.volmit.iris.core.pregenerator.PregenTask;
@@ -94,9 +94,9 @@ import com.volmit.iris.core.tools.IrisToolbelt;
 import com.volmit.iris.util.math.Position2;
 
 PregenTask task = PregenTask.builder()
-    .center(new Position2(0, 0)) // region coordinate, not block coordinate
-    .radiusX(4)                  // 4 regions wide  (~2 048 blocks)
-    .radiusZ(4)                  // 4 regions deep  (~2 048 blocks)
+    .center(new Position2(0, 0)) // block coordinate of the centre
+    .radiusX(5000)               // 5 000-block radius in the X direction
+    .radiusZ(5000)               // 5 000-block radius in the Z direction
     .build();
 
 // Returns a PregeneratorJob that has already been started.

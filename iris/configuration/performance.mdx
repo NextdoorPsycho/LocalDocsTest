@@ -99,6 +99,7 @@ When running bulk pre-generation jobs, Iris can operate in a high-concurrency mo
     "useCacheByDefault": true,
     "useHighPriority": false,
     "useVirtualThreads": false,
+    "useTicketQueue": true,
     "maxConcurrency": 256
   }
 }
@@ -109,6 +110,7 @@ When running bulk pre-generation jobs, Iris can operate in a high-concurrency mo
 | `useCacheByDefault` | `true` | Write generated chunks to disk cache during pre-generation. Disabling this saves disk I/O during test runs but means the generated terrain is lost on restart. |
 | `useHighPriority` | `false` | Run pregen threads at elevated OS thread priority. Can speed up pregen on dedicated servers where the JVM is not competing with other workloads, but may cause TPS drops during gameplay. |
 | `useVirtualThreads` | `false` | Use Java 21 virtual threads for pregen task dispatch. Virtual threads have near-zero overhead and allow `maxConcurrency` to be very large without exhausting OS thread limits. Requires Java 21. |
+| `useTicketQueue` | `true` | Queue chunk tickets through Iris's internal ticket system rather than dispatching them directly. Improves throughput stability on busy servers. |
 | `maxConcurrency` | `256` | Maximum number of chunk tasks queued concurrently. With virtual threads this can be thousands; with OS threads keep it at or below `worldGenParallelism * 8`. |
 
 ### Recommendations for fast pre-generation
@@ -172,6 +174,7 @@ A well-tuned `settings.json` for a dedicated 8-core, 16 GB server running Java 2
     "useCacheByDefault": true,
     "useHighPriority": false,
     "useVirtualThreads": true,
+    "useTicketQueue": true,
     "maxConcurrency": 512
   }
 }

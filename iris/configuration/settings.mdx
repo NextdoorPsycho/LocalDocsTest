@@ -150,6 +150,7 @@ Settings that affect how the pre-generator operates. See the [Performance Tuning
 | `useCacheByDefault` | `true` | Cache generated chunks to disk during pre-generation. |
 | `useHighPriority` | `false` | Run pregen threads at elevated OS priority. |
 | `useVirtualThreads` | `false` | Use Java 21 virtual threads for pregen tasks. Enables much higher concurrency on Java 21 servers with low overhead. |
+| `useTicketQueue` | `true` | Queue chunk tickets through Iris's internal ticket system rather than dispatching them directly. Improves throughput stability on busy servers. |
 | `maxConcurrency` | `256` | Maximum number of concurrent pregen chunk tasks. |
 
 ---
@@ -194,6 +195,7 @@ Settings that affect how the pre-generator operates. See the [Performance Tuning
   "pregen": {
     "useCacheByDefault": true,
     "useVirtualThreads": false,
+    "useTicketQueue": true,
     "maxConcurrency": 256
   }
 }

@@ -195,24 +195,9 @@ Stops the updater. Chunks already processed retain their updated state; unproces
 
 ---
 
-## Performance settings (`settings.json`)
+## Performance tips
 
-Iris exposes several pregen-related knobs in `plugins/Iris/settings.json` under the `[pregen]` section:
-
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `useCacheByDefault` | `true` | Enables chunk caching during pregen to avoid redundant computation. |
-| `useHighPriority` | `false` | Elevates pregen threads to high OS priority. Can improve speed but may starve other processes. |
-| `maxConcurrency` | *auto* | Maximum number of concurrent chunk generation threads. Defaults to the number of logical CPU cores. |
-
-```json
-{
-  "pregen": {
-    "useCacheByDefault": true,
-    "useHighPriority": false,
-    "maxConcurrency": 8
-  }
-}
-```
-
-After editing `settings.json`, run `/iris reload` for the changes to take effect.
+- Run pregeneration during off-peak hours or on a dedicated staging server, then copy the world folder to production.
+- For Lazy pregen, start with a `cpm` value between `100` and `500` and raise it gradually while monitoring your server's TPS.
+- Standard pregen is simplest for one-off jobs on a server with no active players. Lazy or Turbo pregen is the right choice when restart resilience matters.
+- After any pregen completes, run `/iris reload` if you have made changes to `settings.json` in the meantime.

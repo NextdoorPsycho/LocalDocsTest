@@ -112,29 +112,15 @@ Wireless Redstone pairs well with the Rift skill's remote-access adaptations for
 
 ## Discovery
 
-The Discovery skill grows from exploring the world — visiting new biomes, encountering new mobs, and eating new foods for the first time. Its adaptations reward curiosity.
+The Discovery skill grows from exploring the world — visiting new biomes, encountering new mobs, eating new foods, and seeing new things for the first time. XP is earned automatically when you discover something new, with no adaptation required. The adaptations within Discovery grant passive bonuses that make exploration more rewarding.
 
-### Biome Discovery
+### World Armor
 
-**What it does:** The first time you enter a new biome type, you earn a burst of Adapt XP. Exploring the world broadly levels the Discovery skill faster than staying in one area.
+**What it does:** Grants armor points based on the hardness of blocks nearby. Standing surrounded by strong materials like stone or deepslate provides more protection than standing in open air or next to soft blocks.
 
-**How to unlock:** The Discovery skill levels up passively as you explore. Adaptations within it are unlocked with Knowledge Orbs from the GUI.
+**How to unlock:** Learn DiscoveryWorldArmor (previously DiscoveryArmor) from the Discovery skill branch in the GUI.
 
----
-
-### Mob Discovery
-
-**What it does:** Encountering a mob type you have never seen before rewards you with XP. This incentivizes exploring biomes where rare or unusual mobs spawn.
-
-**How to unlock:** Earned passively through exploration; unlock related adaptations from the Discovery skill branch.
-
----
-
-### Food Discovery
-
-**What it does:** Eating a food item for the first time grants a Discovery XP bonus. Trying every food in the game fills out your Discovery progress naturally over time.
-
-**How to unlock:** Earned passively; upgrade related adaptations from the GUI.
+**Notable behavior:** The armor value updates dynamically as you move. Building or exploring in hard-block-rich environments makes this adaptation continuously valuable.
 
 ---
 
@@ -145,6 +131,26 @@ The Discovery skill grows from exploring the world — visiting new biomes, enco
 **How to unlock:** Learn DiscoveryUnity from the Discovery skill branch.
 
 **Notable behavior:** Unity helps round out your progression across all skill trees, preventing a single skill from falling too far behind simply because you haven't been using it as often.
+
+---
+
+### Villager Attunement
+
+**What it does:** Right-clicking a villager steals a small amount of XP and grants the Hero of the Village effect for a short period. This rewards interacting with villages and trading as a natural part of progression.
+
+**How to unlock:** Learn DiscoveryVillagerAtt from the Discovery skill branch.
+
+---
+
+### XP Resist
+
+**What it does:** Intended to convert XP levels into damage reduction. Note: this adaptation has a known bug in the current implementation where the damage reduction condition is always false and the effect never triggers.
+
+**How to unlock:** Learn DiscoveryXpResist from the Discovery skill branch.
+
+<Note>
+DiscoveryXpResist is currently non-functional due to a known bug where the resistance condition is always evaluated as false. Server administrators may wish to disable it via its config file until the bug is resolved in a future update.
+</Note>
 
 ---
 
@@ -322,7 +328,15 @@ Time Bombs deal AoE damage on detonation. Do not deploy them near structures, ta
 
 **What it does:** Briefly slows the effective speed of actions around you — a short-duration time-slowdown ability that can be used offensively or defensively in tense combat or exploration moments.
 
-**How to unlock:** Learn the Temporal Echo adaptation from the Chronos skill branch and level it to extend the effect duration.
+**How to unlock:** Learn ChronosTemporalEcho from the Chronos skill branch and level it to extend the effect duration.
+
+---
+
+### Aberrant Touch
+
+**What it does:** Applies a temporal disruption effect when you interact with blocks or entities, causing unpredictable timing side-effects. This is one of Adapt's more experimental Chronos abilities.
+
+**How to unlock:** Learn ChronosAberrantTouch from the Chronos skill branch.
 
 ---
 

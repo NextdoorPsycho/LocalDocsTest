@@ -24,10 +24,10 @@ These placeholders return global stats for the requesting player. The segment pa
 |---|---|---|
 | `%adapt_player_level%` | Integer | Overall master level, derived from total master XP via the XP curve |
 | `%adapt_player_multiplier%` | Double | Combined active XP multiplier (global boosts, wisdom bonuses, etc.) |
-| `%adapt_player_availablepower%` | Double | Unspent Power remaining (`maxpower − usedpower`) |
-| `%adapt_player_maxpower%` | Double | Total Power pool size, which scales with master level |
-| `%adapt_player_usedpower%` | Double | Power currently consumed by all active adaptations |
-| `%adapt_player_wisdom%` | Double | Player's accumulated Wisdom stat |
+| `%adapt_player_availablepower%` | Integer | Unspent Power remaining (`maxpower − usedpower`) |
+| `%adapt_player_maxpower%` | Integer | Total Power pool size, which scales with master level |
+| `%adapt_player_usedpower%` | Integer | Power currently consumed by all active adaptations |
+| `%adapt_player_wisdom%` | Long | Player's accumulated Wisdom stat |
 | `%adapt_player_masterxp%` | Double | Raw master XP total (the value used to derive player level) |
 | `%adapt_player_seenthings%` | Integer | Total unique discoveries across all discovery categories (blocks, biomes, mobs, foods, items, enchants, worlds, people, potion effects, recipes) |
 
@@ -70,7 +70,7 @@ Replace `<skillname>` with the lowercase registry name of the skill (see the tab
 | `herbalism` | Herbalism |
 | `hunter` | Hunter |
 | `nether` | Nether |
-| `pickaxes` | Pickaxes |
+| `pickaxe` | Pickaxe |
 | `ranged` | Ranged |
 | `rift` | Rift |
 | `seaborne` | Seaborne |
@@ -102,11 +102,11 @@ Adaptation IDs are the kebab-case strings passed to `super(...)` in each adaptat
 
 | Adaptation | ID to use in placeholder |
 |---|---|
-| Swords – Bloody Blade | `swords-bloody-blade` |
-| Swords – Poisoned Blade | `swords-poisoned-blade` |
+| Swords – Bloody Blade | `sword-bloody-blade` |
+| Swords – Poisoned Blade | `sword-poison-blade` |
 | Herbalism – Growth Aura | `herbalism-growth-aura` |
 | Stealth – Ghost Armor | `stealth-ghost-armor` |
-| Agility – Sprint Charge | `agility-sprint-charge` |
+| Agility – Wind-Up Speed | `agility-wind-up` |
 
 **Example:** `%adapt_adaptation_herbalism-growth-aura_level%` → `3`
 
@@ -165,7 +165,7 @@ prefix:
 Check whether a player has learned a specific adaptation before granting a quest reward:
 
 ```
-- if %adapt_adaptation_swords-bloody-blade_level% >= 1:
+- if %adapt_adaptation_sword-bloody-blade_level% >= 1:
     - narrate "You have mastered the Bloody Blade technique!"
 - else:
     - narrate "You have not yet learned Bloody Blade."

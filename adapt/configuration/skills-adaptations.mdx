@@ -23,7 +23,6 @@ Every skill config contains at minimum an `enabled` flag and a `minXp` setting, 
 **To disable a skill entirely**, set `enabled = false` in that skill's file:
 
 ```toml
-[skill]
 enabled = false
 ```
 
@@ -43,14 +42,14 @@ Each adaptation also has its own configuration file at:
 plugins/adapt/adapt/adaptations/<adaptation-name>.toml
 ```
 
-Adaptation file names follow the pattern `<skill>-<adaptation>.toml`, for example:
-- `plugins/adapt/adapt/adaptations/swords-bleeding.toml`
+Adaptation file names match the adaptation's internal ID exactly, for example:
+- `plugins/adapt/adapt/adaptations/sword-bloody-blade.toml`
 - `plugins/adapt/adapt/adaptations/pickaxe-veinminer.toml`
-- `plugins/adapt/adapt/adaptations/tragoul-lifesteal.toml`
+- `plugins/adapt/adapt/adaptations/tragoul-healing.toml`
 
 ### Common Fields
 
-All adaptation config files share a standard set of fields in the `[adaptation]` block:
+All adaptation config files share a standard set of top-level fields:
 
 | Field | Description |
 |---|---|
@@ -93,7 +92,7 @@ You can block individual players or groups from accessing specific skills or ada
 
 **Examples:**
 - `adapt.blacklist.chronos` — prevents the player from accessing the Chronos skill.
-- `adapt.blacklist.swords-bleeding` — prevents the player from learning Bleeding (Bloody Blade) from the Swords tree.
+- `adapt.blacklist.swordbloodyblade` — prevents the player from learning Bloody Blade from the Swords skill.
 
 This system is useful for creating tiered server experiences where some skills are locked behind a rank, purchase, or progression gate.
 
@@ -101,10 +100,9 @@ This system is useful for creating tiered server experiences where some skills a
 
 ## Example: Disabling an Adaptation for All Players
 
-To completely disable the Bleeding adaptation on your server, edit `plugins/adapt/adapt/adaptations/swords-bleeding.toml`:
+To completely disable the Bloody Blade adaptation on your server, edit `plugins/adapt/adapt/adaptations/sword-bloody-blade.toml`:
 
 ```toml
-[adaptation]
 enabled = false
 ```
 
@@ -117,7 +115,6 @@ Save the file. Because Adapt hot-reloads configs, the adaptation will be disable
 To make Vein Mining more expensive and cap it at level 5:
 
 ```toml
-[adaptation]
 baseCost = 500
 maxLevel = 5
 costFactor = 1.5

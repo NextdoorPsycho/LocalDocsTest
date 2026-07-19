@@ -62,10 +62,10 @@ Prints a list of every loaded Bukkit world alongside any Iris-managed worlds, in
 /iris remove <world> [delete]
 ```
 
-Unloads a world from memory. Pass `delete=true` to also permanently remove the world folder from disk.
+Unloads an Iris world from memory and optionally removes it from `bukkit.yml`. Pass `delete=true` (the default) to also permanently remove the world folder from disk.
 
 <Warning>
-`/iris remove <world> true` is **irreversible**. The entire world directory is deleted. Make sure you have a backup before confirming. Always evacuate players first with `/iris evacuate`.
+`/iris remove <world> delete=true` is **irreversible**. The entire world directory is deleted from disk. Always make a backup before confirming, and use `/iris evacuate <world>` to move players out first.
 </Warning>
 
 ### `/iris loadWorld`
@@ -132,7 +132,7 @@ Prints the minimum and maximum Y values (build height) configured for the curren
 
 ### `/iris metrics`
 
-Displays live generation performance metrics: chunk throughput, average generation time, and engine thread utilisation. Handy when tuning server performance or diagnosing slowdowns.
+Displays live generation performance metrics for the Iris world you are currently standing in. Handy when tuning server performance or diagnosing slowdowns.
 
 ### `/iris version`
 

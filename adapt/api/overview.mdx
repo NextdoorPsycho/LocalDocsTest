@@ -347,7 +347,7 @@ You can unregister it during `onDisable`:
 Adapt.instance.getProtectorRegistry().unregisterProtector(myProtectorInstance);
 ```
 
-The full `Protector` interface provides six override points: `canBlockBreak`, `canBlockPlace`, `canPVP`, `canPVE`, `canInteract`, `canAccessChest`, and `checkRegion`. All of them default to `true` (allow everything), so you only need to override the methods relevant to your claim system.
+The full `Protector` interface provides seven override points: `canBlockBreak`, `canBlockPlace`, `canPVP`, `canPVE`, `canInteract`, `canAccessChest`, and `checkRegion`. All of them default to `true` (allow everything), so you only need to override the methods relevant to your claim system.
 
 <Tip>
   Adapt ships with built-in protectors for WorldGuard, GriefDefender,
